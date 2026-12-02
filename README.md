@@ -27,16 +27,28 @@ python3 -m http.server 8000
 1. **Stage:** pilih Stage 1–50 dari dropdown (atau tombol ‹ ›). Papan dan
    tangan kedua pihak langsung tampil. Stage 18–20, 33–35, 48–50 papannya
    4×4, sisanya 3×4.
-2. **Editor manual:** pilih bidak dari palet (biru = You, merah = Rival,
+2. **Main (mode ▶️ Main, default):** banner giliran di atas papan selalu
+   jelas — **🔵 Biru jalan duluan, 🔴 Merah kedua**. Ketuk bidakmu: titik
+   biru muncul di semua kotak yang boleh dituju — cuma langkah legal sesuai
+   gerakan bidak, **nggak bisa teleport**. Ketuk titiknya buat jalan, atau
+   **seret bidaknya** langsung ke kotak tujuan (kalau dijatuhkan di kotak
+   ilegal, bidak balik ke tempat semula). Buat naruh bidak dari tangan,
+   ketuk bidak di tanganmu lalu ketuk kotak kosong. Lawan bisa Engine
+   (Merah otomatis dijawab engine) atau 2 Pemain (gantian di HP yang sama).
+   Menang/kalah/seri tampil di banner; tombol **Urungkan** membatalkan
+   langkahmu (+ balasan engine), **💡 Saran engine** nunjukin langkah terbaik
+   tanpa memainkannya.
+3. **Editor manual (mode ✏️ Susun Papan):** pilih bidak dari palet (biru = You, merah = Rival,
    🧽 = hapus), lalu ketuk kotak di papan. Ketuk kotak yang sama untuk
    mengosongkan. Menaruh Leader akan memindahkan Leader lama pihak itu —
    Leader tidak bisa dobel. Ukuran papan bisa diganti 3×4 / 4×4, dan tangan
-   (Whale/Dolphin/Turtle) bisa diatur dengan tombol +/−.
-3. **Solve:** pilih depth (6/8/10), klik **Solve**. Hasilnya: bestmove
+   (Whale/Dolphin/Turtle) bisa diatur dengan tombol +/−. Mode ini buat
+   nyusun posisi — di sini bebas taruh bidak, bukan buat main.
+4. **Solve (mode ✏️ Susun Papan):** pilih depth (6/8/10), klik **Solve**. Hasilnya: bestmove
    (mis. `a2b3`, `T@c2` untuk drop, `c1d1+` kalau Turtle promosi jadi Gold),
    skor, mate-in-N kalau ada, dan PV. Klik **Mainkan langkah** untuk
    menjalankan bestmove itu di papan.
-4. Solve diblokir kalau Leader bukan tepat 1 per pihak — penghitungnya
+5. Solve diblokir kalau Leader bukan tepat 1 per pihak — penghitungnya
    tampil di bawah papan.
 
 ## Aturan (sama persis dengan engine C++)
