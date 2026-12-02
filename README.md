@@ -87,8 +87,10 @@ python3 -m http.server 8000
 3. **Manual editor (✏️ Set Up Board mode):** the editor sits directly
    under the board (no scrolling to reach it). Its palette is
    symmetrical and easy to remember: top row 🔵 Your pieces
-   (Leader/Whale/Dolphin/Turtle), bottom row 🔴 Rival pieces, and a
-   full-width 🧽 Erase below them. Pick a piece, then tap a square on the
+   (Leader/Whale/Dolphin/Turtle), bottom row 🔴 Rival pieces, and an
+   erase row below split in two equal halves — 🧽 Erase clears one
+   square, 🗑️ Erase all clears the whole board and both hands
+   (Undo brings it back, same as Clear board). Pick a piece, then tap a square on the
    board. Tap the same square to empty it. Placing a Leader moves that
    side's existing Leader — a Leader can't be doubled. Board size can be
    switched 3×4 / 4×4, and hands (Whale/Dolphin/Turtle) can be adjusted
@@ -156,7 +158,7 @@ Tested with Node before publishing (test scripts are in
   the same time cap.)
 - **Freeplay 51/52 perft matches** with an independent Python move-gen
   (depths 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 76/76 passing**: stage load, solve, play a move, undo,
+- **UI smoke test 80/80 passing**: stage load, solve, play a move, undo,
   Leader-doubling prevention, board size change, Solve blocked on an
   invalid board, plus the blue turn banner in Play mode, night mode
   toggle, 52 stage options (including Freeplay 3×4 & 4×4), sound toggle,
@@ -168,7 +170,8 @@ Tested with Node before publishing (test scripts are in
   move), ⏭️ Skip move passing the turn (and undoing cleanly), the
   hand of the side to move glowing white, and the live win estimate
   ("🔵 Win in 4 moves!" on stage 1, also announced by the hint), plus
-  the symmetrical setup palette (4 You / 4 Rival / full-width erase)
+  the symmetrical setup palette (4 You / 4 Rival / Erase + Erase all
+  in equal halves, Erase all clearing the board and Undo restoring it)
   and the Flip button's blue-normal / red-flipped state.
 - **Detector tests passing** (`test_detector.js`): 50/50 challenge
   stages detected exactly; 1 changed cell → correct closest candidate

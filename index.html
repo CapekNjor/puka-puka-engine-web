@@ -101,15 +101,18 @@
   .handchip.rival { border-color: var(--rival-border); background: var(--rival-soft); }
   .handchip.dim { opacity: .45; }
   .handchip.sel { outline: 3px solid var(--text); outline-offset: 1px; }
-  /* Setup palette: symmetrical 4 + 4 — top row 🔵 You, bottom row 🔵 Rival,
-     erase spans the full width below. Equal 48px targets, easy to tap
+  /* Setup palette: symmetrical 4 + 4 — top row 🔵 You, bottom row 🔴 Rival,
+     erase row below split in two equal halves: Erase (one square) and
+     Erase all (whole board + hands). Equal 48px targets, easy to tap
      and to remember: blue on top, red below, erase at the bottom. */
   .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .pal { font-size: 14px; padding: 10px 4px; min-height: 48px; }
   .pal.you { border-color: var(--you-border); background: var(--you-soft); }
   .pal.rival { border-color: var(--rival-border); background: var(--rival-soft); }
   .pal.active { outline: 3px solid var(--text); outline-offset: -1px; font-weight: 700; }
-  .pal.erase { grid-column: 1 / -1; min-height: 44px; }
+  .pal.erase { grid-column: span 2; min-height: 44px; }
+  .pal.eraseall { grid-column: span 2; min-height: 44px; border-color: #fca5a5; color: #b91c1c; font-weight: 600; }
+  [data-theme="dark"] .pal.eraseall { color: #fca5a5; }
   /* Manual editor lives inside the board card, directly under the board,
      so in Set Up mode the palette is reachable without scrolling. */
   .editor-inline { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
@@ -182,7 +185,7 @@
       <h2>Manual editor — set up the board (not for playing)</h2>
       <p class="muted" style="margin: 0 0 8px">🔵 Top row: your pieces &nbsp;·&nbsp; 🔴 Bottom row: rival pieces — tap a piece, then tap a square.</p>
       <div class="palette" id="palette"></div>
-      <p class="muted">Place pieces freely here — this is for setting up a position, not for playing. Pick a piece, then tap a square on the board. Tap the same square to empty it. Placing a Leader moves that side's existing Leader (a Leader can't be doubled — that was a bug in the old solver).</p>
+      <p class="muted">Place pieces freely here — this is for setting up a position, not for playing. Pick a piece, then tap a square on the board. Tap the same square to empty it. 🧽 Erase clears one square; 🗑️ Erase all clears the whole board and both hands (Undo brings it back). Placing a Leader moves that side's existing Leader (a Leader can't be doubled — that was a bug in the old solver).</p>
       <div id="handEditor"></div>
     </div>
     <div class="row" id="hintRow" style="justify-content: flex-end; margin-top: 6px">
@@ -571,6 +574,19 @@ function renderHandEditor() {
   }
 }
 
+// Erase all: clear every piece from the board and both hands, keeping
+// the board size and the side to move. Same as the Clear board button,
+// but right in the palette so it is reachable without scrolling.
+// Undoable — pushHistory() saves the position first.
+function clearBoard() {
+  pushHistory();
+  const rows = pos.rows, side = pos.side;
+  pos = E.newPosition(rows, 4);
+  pos.side = side;
+  stageNo = null; lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
+  render();
+}
+
 function renderPalette() {
   const el = $('palette');
   el.innerHTML = '';
@@ -589,6 +605,12 @@ function renderPalette() {
     }
   }
   mk('🧽 Erase', 'erase', { eraser: true });
+  // Erase all is an action, not a brush — its own button, same row as Erase.
+  const ea = document.createElement('button');
+  ea.type = 'button'; ea.className = 'pal eraseall'; ea.textContent = '🗑️ Erase all';
+  ea.title = 'Clear every piece from the board and both hands (Undo brings it back)';
+  ea.addEventListener('click', clearBoard);
+  el.appendChild(ea);
 }
 
 // --- Simple SFX (Web Audio, synthesized, no files) ---
@@ -1000,14 +1022,7 @@ $('undoBtn').addEventListener('click', () => {
   stageNo = null; lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
   render();
 });
-$('clearBtn').addEventListener('click', () => {
-  pushHistory();
-  const rows = pos.rows, side = pos.side;
-  pos = E.newPosition(rows, 4);
-  pos.side = side;
-  stageNo = null; lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
-  render();
-});
+$('clearBtn').addEventListener('click', clearBoard);
 $('resetStageBtn').addEventListener('click', () => { if (stageNo) loadStage(stageNo); else loadStage(1); });
 $('copyFenBtn').addEventListener('click', () => {
   const fen = E.positionToFen(pos);
