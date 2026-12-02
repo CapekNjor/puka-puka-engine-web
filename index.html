@@ -181,7 +181,7 @@
     <div class="row">
       <button id="startBtn" type="button" class="primary">Mulai Main</button>
       <button id="rematchBtn" type="button">Main Ulang</button>
-      <button id="hintBtn" type="button">💡 Saran engine</button>
+      <button id="hintBtn" type="button" title="Selalu dihitung dengan kekuatan maksimal (depth 10), terpisah dari Kekuatan lawan">💡 Saran engine</button>
     </div>
     <div id="hint" style="margin-top:8px; font-size:14px"></div>
     <div id="moveLog" class="movelog" style="margin-top:8px">Belum ada langkah. Biru jalan duluan.</div>
@@ -644,14 +644,16 @@ function playUndo() {
 }
 function hintMove() {
   if (pos.terminal || engineThinking) return;
-  const depth = parseInt($('depthPlaySelect').value, 10);
+  // Hint always uses the strongest search (depth 10), independent of the
+  // opponent strength ("Kekuatan") setting, which only sets the engine's
+  // own replies.
   $('hint').textContent = 'Mikir…';
   setTimeout(() => {
     try {
-      const res = E.searchRoot(pos, depth, 1000);
+      const res = E.searchRoot(pos, 10, 1000);
       if (res.best) {
         hint = { fr: res.best.fr, fc: res.best.fc, tr: res.best.tr, tc: res.best.tc };
-        $('hint').innerHTML = 'Saran engine: <b>' + res.bestStr + '</b> — ketuk bidak kuning, lalu kotak tujuan.';
+        $('hint').innerHTML = 'Saran engine (terkuat): <b>' + res.bestStr + '</b> — ketuk bidak kuning, lalu kotak tujuan.';
       } else $('hint').textContent = 'Nggak ada langkah legal.';
     } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
     render();

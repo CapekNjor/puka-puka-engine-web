@@ -52,7 +52,9 @@ python3 -m http.server 8000
    (Merah otomatis dijawab engine) atau 2 Pemain (gantian di HP yang sama).
    Menang/kalah/seri tampil di banner; tombol **Urungkan** membatalkan
    langkahmu (+ balasan engine), **💡 Saran engine** nunjukin langkah terbaik
-   tanpa memainkannya. Ada SFX simpel (ketuk keras pas jalan, lebih berat
+   tanpa memainkannya — saran ini selalu dihitung dengan kekuatan maksimal
+   (depth 10), terpisah dari **Kekuatan** lawan yang kamu pilih (6/8/10).
+   Ada SFX simpel (ketuk keras pas jalan, lebih berat
    kalau menangkap, dan nada menang/seri) — dibuat langsung pakai Web Audio,
    tanpa file suara, tanpa download. Tombol 🔊 di kanan atas buat mute,
    pilihan tersimpan di browser. Kotak asal & tujuan langkah terakhir
