@@ -54,6 +54,10 @@ python3 -m http.server 8000
    langkahmu (+ balasan engine), **💡 Saran engine** nunjukin langkah terbaik
    tanpa memainkannya — saran ini selalu dihitung dengan kekuatan maksimal
    (depth 10), terpisah dari **Kekuatan** lawan yang kamu pilih (6/8/10).
+   Kotak asal & tujuan saran menyala dengan cincin galaksi ungu yang
+   berputar (animasi ringan, cuma 2 kotak yang beranimasi). Garis hijau
+   kolom Try sudah dihapus biar papan lebih bersih; kolom Try tetap
+   dijelaskan di teks bawah papan.
    Tombol **🔄 Balik papan** di bawah papan memutar tampilan 180° (cermin)
    — buat baca posisi dari sudut pandang 2nd move / Merah, misal pas
    habis main online sebagai Merah. Cuma tampilannya yang dibalik; posisi,

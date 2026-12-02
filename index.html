@@ -72,13 +72,23 @@
   .cell.you { background: var(--you-bg); border-color: var(--you-border); }
   .cell.rival { background: var(--rival-bg); border-color: var(--rival-border); }
   .cell.gold { background: var(--gold-bg); border-color: var(--gold-border); }
-  .cell.trycol { box-shadow: inset 0 0 0 3px #86efac; }
   .cell.sel { outline: 3px solid var(--text); outline-offset: 1px; }
   .cell.dest::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); opacity: .65; position: absolute; z-index: 2; }
   .cell.destcap { outline: 3px solid #dc2626; outline-offset: 1px; }
   .cell.desttry { box-shadow: inset 0 0 0 3px #16a34a, inset 0 0 0 6px #bbf7d0; }
   .cell.hintfrom { background: #fde68a !important; }
   .cell.hintto { box-shadow: inset 0 0 0 3px #f59e0b; }
+  /* Hint (suggestion) squares: simple rotating purple galaxy ring.
+     Only 2 cells animate, transform-only, so it stays cheap on CPU. */
+  .cell.suggfrom, .cell.suggto { box-shadow: 0 0 0 2px #8b5cf6, 0 0 14px rgba(139, 92, 246, .7); }
+  .cell.suggto { box-shadow: 0 0 0 3px #a78bfa, 0 0 18px rgba(167, 139, 250, .85); }
+  .cell.suggfrom::before, .cell.suggto::before {
+    content: ''; position: absolute; inset: -4px; border-radius: 14px; z-index: -1;
+    background: conic-gradient(from 0deg, #7c3aed, #c4b5fd, #4c1d95, #a78bfa, #7c3aed);
+    animation: suggSpin 1.8s linear infinite;
+  }
+  .cell.suggto::before { animation-direction: reverse; }
+  @keyframes suggSpin { to { transform: rotate(360deg); } }
   .cell.diff { outline: 3px solid #f5b301; outline-offset: -1px; }
   .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); }
   .cell .star { position: absolute; left: 4px; top: 0; font-size: 12px; color: #b45309; }
@@ -151,7 +161,7 @@
       </select>
     </div>
     <div id="board" class="board"></div>
-    <div class="legend" id="boardLegend">Kolom Try (garis hijau): kolom paling kanan buat You, paling kiri buat Rival. Kotak: a–d kiri–kanan, 1–4 atas–bawah.</div>
+    <div class="legend" id="boardLegend">Kotak: a–d kiri–kanan, 1–4 atas–bawah. Kolom Try: paling kanan buat You, paling kiri buat Rival.</div>
     <div class="hands" id="hands" style="margin-top:8px"></div>
     <div id="status" style="margin-top:6px"></div>
     <div class="fen" id="fen" style="margin-top:6px"></div>
@@ -369,12 +379,11 @@ function render() {
   boardEl.classList.toggle('playing', mode === 'play');
   boardEl.style.gridTemplateRows = 'repeat(' + pos.rows + ', 1fr)';
   boardEl.innerHTML = '';
-  const tryCol = pos.side === E.YOU ? pos.cols - 1 : 0;
   const dests = mode === 'play' ? destsForSelection() : [];
   const destAt = (r, c) => dests.find(m => m.tr === r && m.tc === c);
   $('boardLegend').textContent = flipped
-    ? 'Papan dibalik (cermin): a–d kanan–kiri, 1–4 bawah–atas. Kolom Try (garis hijau): kolom paling kanan buat You, paling kiri buat Rival.'
-    : 'Kolom Try (garis hijau): kolom paling kanan buat You, paling kiri buat Rival. Kotak: a–d kiri–kanan, 1–4 atas–bawah.';
+    ? 'Papan dibalik (cermin): a–d kanan–kiri, 1–4 bawah–atas. Kolom Try: paling kanan buat You, paling kiri buat Rival.'
+    : 'Kotak: a–d kiri–kanan, 1–4 atas–bawah. Kolom Try: paling kanan buat You, paling kiri buat Rival.';
   // Mirror view: when flipped, display order is rotated 180° (what was
   // bottom-right shows top-left). Logical squares (dataset, coords,
   // highlights) stay the same, so taps, drags and the engine are unaffected.
@@ -389,7 +398,6 @@ function render() {
       cell.title = E.sqName(r, c);
       cell.dataset.r = String(r);
       cell.dataset.c = String(c);
-      if (c === tryCol) cell.classList.add('trycol');
       if (code) {
         const side = code > 0 ? E.YOU : E.RIVAL;
         const t = Math.abs(code);
@@ -411,8 +419,8 @@ function render() {
         if (d.isTry) cell.classList.add('desttry');
       }
       if (hint) {
-        if (hint.fr === r && hint.fc === c) cell.classList.add('hintfrom');
-        if (hint.tr === r && hint.tc === c) cell.classList.add('hintto');
+        if (hint.fr === r && hint.fc === c) cell.classList.add('suggfrom');
+        if (hint.tr === r && hint.tc === c) cell.classList.add('suggto');
       } else if (mode === 'play' && lastMoveInfo) {
         // Highlight the last move so it is easy to spot.
         const lm = lastMoveInfo.m;
