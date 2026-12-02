@@ -101,11 +101,24 @@
   .handchip.rival { border-color: var(--rival-border); background: var(--rival-soft); }
   .handchip.dim { opacity: .45; }
   .handchip.sel { outline: 3px solid var(--text); outline-offset: 1px; }
-  .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .pal { font-size: 13px; padding: 8px 4px; }
+  /* Setup palette: symmetrical 4 + 4 — top row 🔵 You, bottom row 🔵 Rival,
+     erase spans the full width below. Equal 48px targets, easy to tap
+     and to remember: blue on top, red below, erase at the bottom. */
+  .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pal { font-size: 14px; padding: 10px 4px; min-height: 48px; }
   .pal.you { border-color: var(--you-border); background: var(--you-soft); }
   .pal.rival { border-color: var(--rival-border); background: var(--rival-soft); }
   .pal.active { outline: 3px solid var(--text); outline-offset: -1px; font-weight: 700; }
+  .pal.erase { grid-column: 1 / -1; min-height: 44px; }
+  /* Manual editor lives inside the board card, directly under the board,
+     so in Set Up mode the palette is reachable without scrolling. */
+  .editor-inline { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .editor-inline h2 { font-size: 15px; margin: 0 0 8px; }
+  /* Flip board state: dark blue = normal view, dark red = flipped view. */
+  #flipBtn { background: #1d4ed8; border-color: #1e40af; color: #fff; font-weight: 600; }
+  #flipBtn.flipped { background: #991b1b; border-color: #7f1d1d; color: #fff; }
+  [data-theme="dark"] #flipBtn { background: #1e40af; border-color: #2563eb; }
+  [data-theme="dark"] #flipBtn.flipped { background: #b91c1c; border-color: #991b1b; }
   .handrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; border-radius: 10px; padding: 3px 6px; }
   /* Hand of the side to move: soft white glow-out, so the turn is clear. */
   .handrow.active { box-shadow: 0 0 10px rgba(255, 255, 255, .55), 0 0 22px rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); }
@@ -165,6 +178,13 @@
       </select>
     </div>
     <div id="board" class="board"></div>
+    <div id="editorCard" class="editor-inline">
+      <h2>Manual editor — set up the board (not for playing)</h2>
+      <p class="muted" style="margin: 0 0 8px">🔵 Top row: your pieces &nbsp;·&nbsp; 🔴 Bottom row: rival pieces — tap a piece, then tap a square.</p>
+      <div class="palette" id="palette"></div>
+      <p class="muted">Place pieces freely here — this is for setting up a position, not for playing. Pick a piece, then tap a square on the board. Tap the same square to empty it. Placing a Leader moves that side's existing Leader (a Leader can't be doubled — that was a bug in the old solver).</p>
+      <div id="handEditor"></div>
+    </div>
     <div class="row" id="hintRow" style="justify-content: flex-end; margin-top: 6px">
       <button id="hintBtn" type="button" title="Always calculated at maximum strength (depth 10), separate from the opponent Strength setting">💡 Engine hint</button>
     </div>
@@ -204,13 +224,6 @@
       <button id="rematchBtn" type="button">Rematch</button>
     </div>
     <div id="moveLog" class="movelog" style="margin-top:8px">No moves yet. Blue moves first.</div>
-  </div>
-
-  <div class="card" id="editorCard">
-    <h2>Manual editor — set up the board (not for playing)</h2>
-    <div class="palette" id="palette"></div>
-    <p class="muted">Place pieces freely here — this is for setting up a position, not for playing. Pick a piece, then tap a square on the board. Tap the same square to empty it. Placing a Leader moves that side's existing Leader (a Leader can't be doubled — that was a bug in the old solver).</p>
-    <div id="handEditor"></div>
   </div>
 
   <div class="card" id="detectorCard">
@@ -575,7 +588,7 @@ function renderPalette() {
       mk(EMOJI[t] + ' ' + NAME[t], side === E.YOU ? 'you' : 'rival', { side, type: t });
     }
   }
-  mk('🧽 Erase', '', { eraser: true });
+  mk('🧽 Erase', 'erase', { eraser: true });
 }
 
 // --- Simple SFX (Web Audio, synthesized, no files) ---
@@ -622,7 +635,11 @@ function initSound() {
 // Mirror view: only the display flips (180°); the position, rules and
 // engine keep the same logical squares, so nothing else changes.
 function applyFlip() {
-  $('flipBtn').textContent = flipped ? '🔄 Board flipped' : '🔄 Flip board';
+  // State is unmistakable: dark-blue background + 🔵 = normal view,
+  // dark-red background + 🔴 = flipped (mirror) view.
+  const btn = $('flipBtn');
+  btn.textContent = flipped ? '🔴 🔄 Board flipped' : '🔵 🔄 Flip board';
+  btn.classList.toggle('flipped', flipped);
   try { localStorage.setItem('puka-flip', flipped ? '1' : '0'); } catch (e) {}
 }
 function initFlip() {
