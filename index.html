@@ -84,9 +84,8 @@
   .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); font-weight: 400; }
   /* Minimalist piece icons: single-colour SVG silhouettes, currentColor
      so they take the side's muted ink — no emoji, no extra colour. */
-  .cell svg { width: 32px; height: 32px; display: block; }
-  .handchip svg, .pal svg { width: 20px; height: 20px; vertical-align: -4px; }
-  .pal svg { width: 22px; height: 22px; }
+  .cell svg { width: 48px; height: 48px; display: block; }
+  .handchip svg, .pal svg { width: 24px; height: 24px; vertical-align: -5px; }
   .handrow svg { width: 18px; height: 18px; vertical-align: -3px; }
   .ghost svg { width: 36px; height: 36px; display: block; }
   .rules td svg { width: 20px; height: 20px; vertical-align: -4px; margin-right: 4px; }
@@ -249,10 +248,10 @@
       <table class="rules">
         <tr><th>Piece</th><th>Move (1 step)</th></tr>
         <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M7 36 5 14l11 9L24 8l8 15 11-9-2 22Z"/><rect x="7" y="39" width="34" height="4" rx="1.5"/></svg> Leader</td><td>any direction</td></tr>
-        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4 27C4 19 12 13 22 13c7 0 13 2 16 6l8-5-2 6 2 7-8-6c-3 4-9 7-16 7-10 0-18-2-18-5Z"/><path d="M16 8v5M21 7v6M26 8v5" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg> Whale</td><td>diagonal</td></tr>
-        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M5 31C9 21 19 14 29 16c6 1 11 4 14 8l-6 1c-2 4-8 7-15 7-7 0-15 0-17-1Z"/><path d="M23 16l4-8 3 8Z"/></svg> Dolphin</td><td>horizontal / vertical</td></tr>
-        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="41" cy="29" r="4.5"/><rect x="11" y="31" width="7" height="5" rx="2.5"/><rect x="30" y="31" width="7" height="5" rx="2.5"/></svg> Turtle (Green)</td><td>forward only</td></tr>
-        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="41" cy="29" r="4.5"/><rect x="11" y="31" width="7" height="5" rx="2.5"/><rect x="30" y="31" width="7" height="5" rx="2.5"/></svg> Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4 27C4 19 12 13 22 13c7 0 13 2 16 6l8-5-2 6 2 7-8-6c-3 4-9 7-16 7-10 0-18-2-18-5Z"/><path d="M15 5v7M21 4v8M27 5v7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg> Whale</td><td>diagonal</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M7 33C10 22 20 12 30 13c6 1 12 4 15 8l-6 1c-3 4-9 8-17 9-7 1-13 2-15 2Z"/><path d="M22 15l5-10 4 10Z"/><path d="M7 33l-5-6 5 2-4-6 6 4Z"/></svg> Dolphin</td><td>horizontal / vertical</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="42" cy="29" r="5.5"/><rect x="10" y="31" width="8" height="6" rx="3"/><rect x="30" y="31" width="8" height="6" rx="3"/></svg> Turtle (Green)</td><td>forward only</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="42" cy="29" r="5.5"/><rect x="10" y="31" width="8" height="6" rx="3"/><rect x="30" y="31" width="8" height="6" rx="3"/></svg> Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
       </table>
       <p>Each turn: move 1 piece <b>or</b> drop 1 recruited piece on an empty square. A captured enemy piece becomes yours; a captured Turtle Gold reverts to Turtle Green in hand. A Turtle Green that <b>moves</b> into the far column becomes Gold — if dropped there directly, it stays Green.</p>
       <p>Win: push the enemy Leader into the water, or <b>Try</b> — your Leader enters the far column and the opponent can't push it on the next turn. Draw if the exact same position appears 3×. No legal moves = loss.</p>
@@ -272,10 +271,10 @@ const E = window.PukaEngine;
 // muted ink. Gold Turtle reuses the turtle icon on a gold-tinted cell.
 const ICON = {
   1: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M7 36 5 14l11 9L24 8l8 15 11-9-2 22Z"/><rect x="7" y="39" width="34" height="4" rx="1.5"/></svg>',
-  2: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4 27C4 19 12 13 22 13c7 0 13 2 16 6l8-5-2 6 2 7-8-6c-3 4-9 7-16 7-10 0-18-2-18-5Z"/><path d="M16 8v5M21 7v6M26 8v5" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
-  3: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M5 31C9 21 19 14 29 16c6 1 11 4 14 8l-6 1c-2 4-8 7-15 7-7 0-15 0-17-1Z"/><path d="M23 16l4-8 3 8Z"/></svg>',
-  4: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="41" cy="29" r="4.5"/><rect x="11" y="31" width="7" height="5" rx="2.5"/><rect x="30" y="31" width="7" height="5" rx="2.5"/></svg>',
-  5: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="41" cy="29" r="4.5"/><rect x="11" y="31" width="7" height="5" rx="2.5"/><rect x="30" y="31" width="7" height="5" rx="2.5"/></svg>',
+  2: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4 27C4 19 12 13 22 13c7 0 13 2 16 6l8-5-2 6 2 7-8-6c-3 4-9 7-16 7-10 0-18-2-18-5Z"/><path d="M15 5v7M21 4v8M27 5v7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  3: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M7 33C10 22 20 12 30 13c6 1 12 4 15 8l-6 1c-3 4-9 8-17 9-7 1-13 2-15 2Z"/><path d="M22 15l5-10 4 10Z"/><path d="M7 33l-5-6 5 2-4-6 6 4Z"/></svg>',
+  4: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="42" cy="29" r="5.5"/><rect x="10" y="31" width="8" height="6" rx="3"/><rect x="30" y="31" width="8" height="6" rx="3"/></svg>',
+  5: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="42" cy="29" r="5.5"/><rect x="10" y="31" width="8" height="6" rx="3"/><rect x="30" y="31" width="8" height="6" rx="3"/></svg>',
 };
 const NAME = { 1: 'Leader', 2: 'Whale', 3: 'Dolphin', 4: 'Turtle', 5: 'Turtle (Gold)' };
 
