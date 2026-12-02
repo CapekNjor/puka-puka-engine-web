@@ -31,7 +31,7 @@
   .headrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .headrow h1 { margin: 6px 0 2px; }
   h1 { font-size: 22px; margin: 6px 0 2px; }
-  #themeBtn { font-size: 14px; padding: 6px 10px; white-space: nowrap; }
+  #themeBtn, #soundBtn { font-size: 14px; padding: 6px 10px; white-space: nowrap; }
   .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   .card h2 { font-size: 15px; margin: 0 0 10px; }
@@ -106,7 +106,8 @@
 <div class="wrap">
   <div class="headrow">
     <h1>PukaEngine</h1>
-    <button id="themeBtn" type="button" title="Ganti mode gelap / terang">🌙 Night</button>
+    <span><button id="soundBtn" type="button" title="Suara on / off">🔊</button>
+    <button id="themeBtn" type="button" title="Ganti mode gelap / terang">🌙 Night</button></span>
   </div>
   <p class="sub">Main Puka Puka Fight (hololive Dreams) — varian Dobutsu Shogi. Jalan 100% offline, tanpa login, tanpa upload.</p>
 
@@ -486,6 +487,44 @@ function renderPalette() {
   mk('🧽 Hapus', '', { eraser: true });
 }
 
+// --- Simple SFX (Web Audio, synthesized, no files) ---
+let soundOn = true;
+let audioCtx = null;
+function ac() {
+  if (!soundOn) return null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function tone(ctx, freq, dur, type, vol, delay) {
+  const t0 = ctx.currentTime + (delay || 0);
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function sfxMove() { const c = ac(); if (!c) return; tone(c, 240, 0.08, 'triangle', 0.18); tone(c, 120, 0.1, 'sine', 0.12); }
+function sfxCapture() { const c = ac(); if (!c) return; tone(c, 140, 0.12, 'sine', 0.25); tone(c, 90, 0.15, 'triangle', 0.15); }
+function sfxSelect() { const c = ac(); if (!c) return; tone(c, 600, 0.03, 'sine', 0.05); }
+function sfxIllegal() { const c = ac(); if (!c) return; tone(c, 140, 0.07, 'square', 0.04); }
+function sfxWin() { const c = ac(); if (!c) return; [523, 659, 784].forEach((f, i) => tone(c, f, 0.14, 'sine', 0.14, i * 0.09)); }
+function sfxDraw() { const c = ac(); if (!c) return; tone(c, 440, 0.16, 'sine', 0.12); }
+function applySound() {
+  $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  try { localStorage.setItem('puka-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+}
+function initSound() {
+  try { soundOn = localStorage.getItem('puka-sound') !== 'off'; } catch (e) { soundOn = true; }
+  applySound();
+}
+
 // --- Play mode: apply a legal move, flip turn, maybe engine reply ---
 function resetPlayState() {
   playHist = []; moveLog = []; sel = null; hint = null;
@@ -516,6 +555,9 @@ function applyPlayMove(m) {
   }
   sel = null; hint = null;
   render();
+  if (m.captured) sfxCapture(); else sfxMove();
+  if (pos.terminal === 3) setTimeout(sfxDraw, 180);
+  else if (pos.terminal) setTimeout(sfxWin, 180);
   if (!pos.terminal && opponent === 'engine' && pos.side === E.RIVAL) engineReply();
 }
 function engineReply() {
@@ -604,6 +646,7 @@ function beginDrag(s, emoji, ev) {
   sel = s;
   drag = { sel: s, startX: ev.clientX, startY: ev.clientY, moved: false, wasSel: !!wasSel };
   showGhost(emoji, ev.clientX, ev.clientY);
+  if (!wasSel) sfxSelect();
   render();
   window.addEventListener('pointermove', onDragMove);
   window.addEventListener('pointerup', onDragUp, { once: true });
@@ -643,6 +686,7 @@ function onDragUp(ev) {
     const m = findDest(d.sel, r, c);
     if (m) { applyPlayMove(m); return; }
   }
+  sfxIllegal();
   sel = null; render(); // illegal drop: piece snaps back, deselect
 }
 handsEl.addEventListener('pointerdown', ev => {
@@ -804,8 +848,14 @@ $('oppSelect').addEventListener('change', () => { opponent = $('oppSelect').valu
 $('themeBtn').addEventListener('click', () => {
   applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
 });
+$('soundBtn').addEventListener('click', () => {
+  soundOn = !soundOn;
+  applySound();
+  if (soundOn) sfxSelect();
+});
 
 initTheme();
+initSound();
 resetPlayState();
 renderPalette();
 render();
