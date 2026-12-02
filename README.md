@@ -4,8 +4,9 @@ Web app buat **Puka Puka Fight (hololive Dreams)** — varian Dobutsu Shogi.
 Main langsung (biru duluan, lawan engine atau 2 pemain), pilih stage
 challenge 1–50, Freeplay 3×4 / 4×4, atau susun papan sendiri, lalu klik
 **Solve** dan engine akan memberi langkah terbaik beserta skor, mate, dan
-PV-nya. Ada **night mode** (tombol 🌙 Night di kanan atas, pilihan tersimpan
-di browser dan ikut setting HP kalau belum pernah dipilih).
+PV-nya. Tampilan default-nya **tema gelap dengan aksen ungu** (judul
+gradasi ungu, tombol utama ungu, kartu gelap) — tombol ☀️ Day di kanan
+atas buat ganti ke tema terang, pilihan tersimpan di browser.
 
 **Stage Detector sudah digabung di sini** — di mode ✏️ Susun Papan, di
 sebelah editor ada panel 🔍 Stage Detector yang langsung mencocokkan
