@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PukaEngine — Puka Puka Fight Solver</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #eef3f8; color: #1f2937; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 40px; }
+  h1 { font-size: 22px; margin: 6px 0 2px; }
+  .sub { color: #64748b; font-size: 13px; margin: 0 0 14px; }
+  .card { background: #fff; border: 1px solid #dbe4ee; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row + .row { margin-top: 8px; }
+  label { font-size: 13px; color: #475569; }
+  select, button { font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1f2937; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 600; }
+  button.primary:disabled { background: #2563eb; }
+  button.danger { background: #fff; border-color: #fca5a5; color: #b91c1c; }
+  .stage-nav { display: flex; gap: 8px; align-items: center; }
+  .stage-nav select { flex: 1; min-width: 0; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 6px; }
+  .cell { position: relative; aspect-ratio: 1; border-radius: 10px; border: 2px solid #dbe4ee; background: #f8fafc; font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .cell.you { background: #dbeafe; border-color: #60a5fa; }
+  .cell.rival { background: #fee2e2; border-color: #f87171; }
+  .cell.gold { background: #fef3c7; border-color: #f59e0b; }
+  .cell.trycol { box-shadow: inset 0 0 0 3px #86efac; }
+  .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: #94a3b8; }
+  .cell .star { position: absolute; left: 4px; top: 0; font-size: 12px; color: #b45309; }
+  .legend { font-size: 12px; color: #64748b; }
+  .hands { font-size: 14px; }
+  .hands b.you { color: #2563eb; } .hands b.rival { color: #dc2626; }
+  .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .pal { font-size: 13px; padding: 8px 4px; }
+  .pal.you { border-color: #60a5fa; background: #eff6ff; }
+  .pal.rival { border-color: #f87171; background: #fef2f2; }
+  .pal.active { outline: 3px solid #1f2937; outline-offset: -1px; font-weight: 700; }
+  .handrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .handrow .lbl { min-width: 74px; font-size: 13px; color: #475569; }
+  .handrow button { padding: 4px 9px; font-size: 14px; }
+  .warn { color: #b91c1c; font-size: 13px; font-weight: 600; }
+  .ok { color: #15803d; font-size: 13px; }
+  .result { font-size: 15px; }
+  .result .best { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+  .result .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .muted { color: #64748b; font-size: 12px; }
+  details { font-size: 13px; line-height: 1.55; }
+  details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  table.rules { border-collapse: collapse; margin: 8px 0; }
+  table.rules td, table.rules th { border: 1px solid #dbe4ee; padding: 5px 8px; text-align: left; font-size: 13px; }
+  .fen { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; color: #475569; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PukaEngine</h1>
+  <p class="sub">Solver Puka Puka Fight (hololive Dreams) — varian Dobutsu Shogi. Jalan 100% offline, tanpa login, tanpa upload.</p>
+
+  <div class="card">
+    <h2>Stage Challenge</h2>
+    <div class="stage-nav">
+      <button id="prevStage" type="button">‹</button>
+      <select id="stageSelect" aria-label="Pilih stage"></select>
+      <button id="nextStage" type="button">›</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label for="sizeSelect">Ukuran papan</label>
+      <select id="sizeSelect">
+        <option value="3">3 × 4</option>
+        <option value="4">4 × 4</option>
+      </select>
+      <label for="sideSelect">Giliran</label>
+      <select id="sideSelect">
+        <option value="0">You (maju →)</option>
+        <option value="1">Rival (maju ←)</option>
+      </select>
+    </div>
+    <div id="board" class="board"></div>
+    <div class="legend">Kolom Try (garis hijau): kolom paling kanan buat You, paling kiri buat Rival. Kotak: a–d kiri–kanan, 1–4 atas–bawah.</div>
+    <div class="hands" id="hands" style="margin-top:8px"></div>
+    <div id="status" style="margin-top:6px"></div>
+    <div class="fen" id="fen" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="undoBtn" type="button">Urungkan</button>
+      <button id="clearBtn" type="button" class="danger">Bersihkan papan</button>
+      <button id="resetStageBtn" type="button">Reset ke stage</button>
+      <button id="copyFenBtn" type="button">Salin FEN</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Editor manual</h2>
+    <div class="palette" id="palette"></div>
+    <p class="muted">Pilih bidak, lalu ketuk kotak di papan. Ketuk kotak yang sama untuk mengosongkan. Menaruh Leader akan memindahkan Leader lama pihak itu (Leader tidak bisa dobel — itu bug solver lama).</p>
+    <div id="handEditor"></div>
+  </div>
+
+  <div class="card">
+    <h2>Cari langkah terbaik</h2>
+    <div class="row">
+      <label for="depthSelect">Depth</label>
+      <select id="depthSelect">
+        <option value="6">6 (cepat)</option>
+        <option value="8" selected>8 (seimbang)</option>
+        <option value="10">10 (kuat, ~1 dtk)</option>
+      </select>
+      <button id="solveBtn" type="button" class="primary">Solve</button>
+      <button id="playBtn" type="button" disabled>Mainkan langkah</button>
+    </div>
+    <div id="result" class="result" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Aturan main (ringkas)</summary>
+      <table class="rules">
+        <tr><th>Bidak</th><th>Gerak (1 langkah)</th></tr>
+        <tr><td>👑 Leader</td><td>ke arah mana saja</td></tr>
+        <tr><td>🐋 Whale</td><td>diagonal</td></tr>
+        <tr><td>🐬 Dolphin</td><td>horizontal / vertikal</td></tr>
+        <tr><td>🐢 Turtle (Green)</td><td>maju saja</td></tr>
+        <tr><td>🐢★ Turtle (Gold)</td><td>arah mana saja kecuali diagonal mundur</td></tr>
+      </table>
+      <p>Tiap giliran: gerakkan 1 bidak <b>atau</b> taruh 1 bidak hasil rekrut di kotak kosong. Bidak lawan yang ketabrak jadi milikmu; Turtle Gold yang ketangkep balik jadi Turtle Green di tangan. Turtle Green yang <b>jalan</b> ke kolom paling ujung jadi Gold — kalau langsung di-drop di situ, tetap Green.</p>
+      <p>Menang: tabrakkan Leader lawan ke air, atau <b>Try</b> — Leader kamu masuk kolom paling ujung dan lawan tidak bisa menabraknya di giliran berikut. Seri kalau posisi yang sama persis muncul 3×. Tidak ada langkah legal = kalah.</p>
+    </details>
+  </div>
+  <p class="muted">PukaEngine Web — port JavaScript dari engine C++ PukaEngine (negamax + alpha-beta + transposition table + quiescence). Data stage 1–50 tertanam di halaman.</p>
+</div>
+
+<script src="engine.js"></script>
+<script>
+'use strict';
+const E = window.PukaEngine;
+const EMOJI = { 1: '👑', 2: '🐋', 3: '🐬', 4: '🐢', 5: '🐢' };
+const NAME = { 1: 'Leader', 2: 'Whale', 3: 'Dolphin', 4: 'Turtle', 5: 'Turtle (Gold)' };
+
+let pos = E.stageToPosition(E.STAGES[0]);
+let stageNo = 1;
+let brush = { side: E.YOU, type: E.LEADER }; // or {eraser:true}
+let history = []; // serialised positions for Undo
+let gameHistory = {}; // posKey -> count, for 3x repetition
+let lastResult = null;
+
+const $ = id => document.getElementById(id);
+const boardEl = $('board'), statusEl = $('status'), handsEl = $('hands'),
+      fenEl = $('fen'), resultEl = $('result');
+
+function ser(p) { return JSON.stringify({ rows: p.rows, cols: p.cols, b: p.b, hand: p.hand, side: p.side }); }
+function deser(s) {
+  const o = JSON.parse(s);
+  return { rows: o.rows, cols: o.cols, b: o.b, hand: o.hand, side: o.side, terminal: 0 };
+}
+function pushHistory() { history.push(ser(pos)); if (history.length > 200) history.shift(); }
+function countLeaders(p) {
+  let y = 0, r = 0;
+  for (const row of p.b) for (const code of row) {
+    if (code === E.LEADER) y++;
+    if (code === -E.LEADER) r++;
+  }
+  return [y, r];
+}
+function leadersValid() { const [y, r] = countLeaders(pos); return y === 1 && r === 1; }
+
+function render() {
+  // board
+  boardEl.style.gridTemplateRows = 'repeat(' + pos.rows + ', 1fr)';
+  boardEl.innerHTML = '';
+  const tryCol = pos.side === E.YOU ? pos.cols - 1 : 0;
+  for (let r = 0; r < pos.rows; r++) {
+    for (let c = 0; c < pos.cols; c++) {
+      const code = pos.b[r][c];
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cell';
+      cell.title = E.sqName(r, c);
+      if (c === tryCol) cell.classList.add('trycol');
+      if (code) {
+        const side = code > 0 ? E.YOU : E.RIVAL;
+        const t = Math.abs(code);
+        cell.classList.add(side === E.YOU ? 'you' : 'rival');
+        if (t === E.GOLD) cell.classList.add('gold');
+        cell.textContent = EMOJI[t];
+        if (t === E.GOLD) {
+          const star = document.createElement('span');
+          star.className = 'star'; star.textContent = '★';
+          cell.appendChild(star);
+        }
+      }
+      const coord = document.createElement('span');
+      coord.className = 'coord'; coord.textContent = E.sqName(r, c);
+      cell.appendChild(coord);
+      cell.addEventListener('click', () => placeCell(r, c));
+      boardEl.appendChild(cell);
+    }
+  }
+  // hands
+  const handStr = side => {
+    const parts = [];
+    for (let t = E.WHALE; t <= E.TURTLE; t++)
+      for (let i = 0; i < pos.hand[side][t]; i++) parts.push(EMOJI[t]);
+    return parts.join(' ') || '—';
+  };
+  handsEl.innerHTML = '<b class="you">Tangan You:</b> ' + handStr(E.YOU) +
+    ' &nbsp;·&nbsp; <b class="rival">Tangan Rival:</b> ' + handStr(E.RIVAL) +
+    ' &nbsp;·&nbsp; Giliran: <b>' + (pos.side === E.YOU ? 'You' : 'Rival') + '</b>';
+  fenEl.textContent = 'FEN: ' + E.positionToFen(pos);
+  // status / validation
+  const [ly, lr] = countLeaders(pos);
+  let msg = '';
+  if (pos.terminal === 1) msg = '<span class="ok">You menang.</span>';
+  else if (pos.terminal === 2) msg = '<span class="ok">Rival menang.</span>';
+  else if ((gameHistory[E.posKey(pos)] || 0) >= 3) msg = '<span class="ok">Seri — posisi yang sama muncul 3×.</span>';
+  else if (!leadersValid()) msg = '<span class="warn">Leader harus tepat 1 per pihak — sekarang You: ' + ly + ', Rival: ' + lr + '. Solve diblokir.</span>';
+  else msg = '<span class="ok">Papan valid — Leader You: 1, Rival: 1.' + (stageNo ? ' Stage ' + stageNo + '.' : ' Mode manual.') + '</span>';
+  statusEl.innerHTML = msg;
+  $('solveBtn').disabled = !leadersValid() || !!pos.terminal;
+  $('sizeSelect').value = String(pos.rows);
+  $('sideSelect').value = String(pos.side);
+  renderHandEditor();
+}
+
+function renderHandEditor() {
+  const el = $('handEditor');
+  el.innerHTML = '';
+  for (const side of [E.YOU, E.RIVAL]) {
+    const row = document.createElement('div');
+    row.className = 'handrow';
+    const lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = side === E.YOU ? 'Tangan You:' : 'Tangan Rival:';
+    row.appendChild(lbl);
+    for (let t = E.WHALE; t <= E.TURTLE; t++) {
+      const minus = document.createElement('button');
+      minus.type = 'button'; minus.textContent = '−';
+      minus.addEventListener('click', () => setHand(side, t, -1));
+      const mid = document.createElement('span');
+      mid.textContent = EMOJI[t] + ' × ' + pos.hand[side][t];
+      const plus = document.createElement('button');
+      plus.type = 'button'; plus.textContent = '+';
+      plus.addEventListener('click', () => setHand(side, t, 1));
+      row.appendChild(minus); row.appendChild(mid); row.appendChild(plus);
+    }
+    el.appendChild(row);
+  }
+}
+
+function renderPalette() {
+  const el = $('palette');
+  el.innerHTML = '';
+  const mk = (label, cls, brushVal) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pal ' + cls; b.textContent = label;
+    const active = brushVal.eraser ? !!brush.eraser
+      : !brush.eraser && brush.side === brushVal.side && brush.type === brushVal.type;
+    if (active) b.classList.add('active');
+    b.addEventListener('click', () => { brush = brushVal; renderPalette(); });
+    el.appendChild(b);
+  };
+  for (const side of [E.YOU, E.RIVAL]) {
+    for (const t of [E.LEADER, E.WHALE, E.DOLPHIN, E.TURTLE]) {
+      mk(EMOJI[t] + ' ' + NAME[t], side === E.YOU ? 'you' : 'rival', { side, type: t });
+    }
+  }
+  mk('🧽 Hapus', '', { eraser: true });
+}
+
+function placeCell(r, c) {
+  if (pos.terminal) return;
+  pushHistory();
+  const cur = pos.b[r][c];
+  if (brush.eraser) { pos.b[r][c] = 0; }
+  else if (cur && Math.abs(cur) === brush.type && (cur > 0) === (brush.side === E.YOU)) {
+    pos.b[r][c] = 0; // tap the same piece to clear it
+  } else {
+    if (brush.type === E.LEADER) {
+      // A Leader can never be cloned: move the existing one of that side.
+      for (let rr = 0; rr < pos.rows; rr++) for (let cc = 0; cc < pos.cols; cc++)
+        if (pos.b[rr][cc] === (brush.side === E.YOU ? E.LEADER : -E.LEADER)) pos.b[rr][cc] = 0;
+    }
+    pos.b[r][c] = brush.side === E.YOU ? brush.type : -brush.type;
+  }
+  pos.terminal = 0;
+  stageNo = null;
+  lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
+  render();
+}
+
+function setHand(side, type, delta) {
+  pushHistory();
+  pos.hand[side][type] = Math.max(0, Math.min(9, pos.hand[side][type] + delta));
+  stageNo = null;
+  render();
+}
+
+function loadStage(n) {
+  pos = E.stageToPosition(E.STAGES[n - 1]);
+  stageNo = n;
+  history = [];
+  gameHistory = {};
+  gameHistory[E.posKey(pos)] = 1;
+  lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
+  $('stageSelect').value = String(n);
+  render();
+}
+
+function solve() {
+  if (!leadersValid() || pos.terminal) return;
+  const depth = parseInt($('depthSelect').value, 10);
+  resultEl.innerHTML = '<span class="muted">Berpikir…</span>';
+  $('solveBtn').disabled = true;
+  setTimeout(() => {
+    try {
+      const res = E.searchRoot(pos, depth, 1000); // ~1 s cap, iterative deepening
+      lastResult = res;
+      const m = res.best;
+      let desc = '';
+      if (m) {
+        desc = NAME[m.piece] + ' ' + (m.isDrop ? 'di-drop di ' + E.sqName(m.tr, m.tc)
+          : E.sqName(m.fr, m.fc) + ' → ' + E.sqName(m.tr, m.tc)) +
+          (m.captured ? ' — menangkap ' + NAME[m.captured] : '') +
+          (m.isPromotion ? ' — Turtle jadi Gold' : '') +
+          (m.isTry ? ' — Try!' : '');
+      }
+      let html = '<div>Best move: <span class="best">' + res.bestStr + '</span></div>' +
+        '<div>' + desc + '</div>' +
+        '<div>Skor: <b>' + (res.mate ? 'mate in ' + res.mateIn : res.score) + '</b>' +
+        ' · depth ' + res.depth + ' · ' + res.nodes + ' nodes · ' + res.timeMs + ' ms</div>';
+      if (res.pvStr) html += '<div>PV: <span class="mono">' + res.pvStr + '</span></div>';
+      resultEl.innerHTML = html;
+      $('playBtn').disabled = !m;
+    } catch (err) {
+      resultEl.innerHTML = '<span class="warn">Error: ' + err.message + '</span>';
+    }
+    render();
+  }, 30);
+}
+
+function playBest() {
+  if (!lastResult || !lastResult.best) return;
+  const m = E.parseMoveString(pos, lastResult.bestStr);
+  if (!m) { resultEl.innerHTML = '<span class="warn">Langkah tidak legal lagi.</span>'; return; }
+  pushHistory();
+  pos = E.applyMove(pos, m);
+  const key = E.posKey(pos);
+  gameHistory[key] = (gameHistory[key] || 0) + 1;
+  stageNo = null;
+  lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
+  render();
+}
+
+// stage picker
+const sel = $('stageSelect');
+for (const st of E.STAGES) {
+  const o = document.createElement('option');
+  o.value = String(st.n);
+  o.textContent = 'Stage ' + st.n + (st.rows === 4 ? ' (4×4)' : ' (3×4)');
+  sel.appendChild(o);
+}
+sel.addEventListener('change', () => loadStage(parseInt(sel.value, 10)));
+$('prevStage').addEventListener('click', () => { const n = stageNo || 1; loadStage(n <= 1 ? 50 : n - 1); });
+$('nextStage').addEventListener('click', () => { const n = stageNo || 50; loadStage(n >= 50 ? 1 : n + 1); });
+$('sizeSelect').addEventListener('change', () => {
+  const rows = parseInt($('sizeSelect').value, 10);
+  if (rows === pos.rows) return;
+  pushHistory();
+  pos = E.newPosition(rows, 4);
+  pos.side = parseInt($('sideSelect').value, 10);
+  stageNo = null; lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
+  gameHistory = {}; gameHistory[E.posKey(pos)] = 1;
+  render();
+});
+$('sideSelect').addEventListener('change', () => {
+  pushHistory();
+  pos.side = parseInt($('sideSelect').value, 10);
+  pos.terminal = 0;
+  render();
+});
+$('undoBtn').addEventListener('click', () => {
+  if (!history.length) return;
+  pos = deser(history.pop());
+  stageNo = null; lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
+  render();
+});
+$('clearBtn').addEventListener('click', () => {
+  pushHistory();
+  const rows = pos.rows, side = pos.side;
+  pos = E.newPosition(rows, 4);
+  pos.side = side;
+  stageNo = null; lastResult = null; $('playBtn').disabled = true; resultEl.innerHTML = '';
+  render();
+});
+$('resetStageBtn').addEventListener('click', () => { if (stageNo) loadStage(stageNo); else loadStage(1); });
+$('copyFenBtn').addEventListener('click', () => {
+  const fen = E.positionToFen(pos);
+  if (navigator.clipboard) navigator.clipboard.writeText(fen);
+});
+$('solveBtn').addEventListener('click', solve);
+$('playBtn').addEventListener('click', playBest);
+
+gameHistory[E.posKey(pos)] = 1;
+renderPalette();
+render();
+</script>
+</body>
+</html>
