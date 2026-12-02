@@ -1,4 +1,4 @@
-# PukaEngine Web
+# PukaEngine Web — Engine + Stage Detector (gabungan)
 
 Web app buat **Puka Puka Fight (hololive Dreams)** — varian Dobutsu Shogi.
 Main langsung (biru duluan, lawan engine atau 2 pemain), pilih stage
@@ -7,6 +7,15 @@ challenge 1–50, Freeplay 3×4 / 4×4, atau susun papan sendiri, lalu klik
 PV-nya. Ada **night mode** (tombol 🌙 Night di kanan atas, pilihan tersimpan
 di browser dan ikut setting HP kalau belum pernah dipilih).
 
+**Stage Detector sudah digabung di sini** — di mode ✏️ Susun Papan, di
+sebelah editor ada panel 🔍 Stage Detector yang langsung mencocokkan
+papanmu ke library Stage 1–50: kalau cocok persis, dikasih tahu itu
+Stage berapa (plus tombol ▶️ Mainkan); kalau belum, 3 kandidat terdekat
+ditampilkan, sel yang beda ditandai kuning di papan, dan tombol
+**Pakai Stage N** menyalin papan kandidat ke editor. Detector lama
+(`puka-puka-stage-detector`) tetap ada sebagai web terpisah, tapi versi
+gabungan di sini yang jadi utama.
+
 Live di GitHub Pages: **https://CapekNjor.github.io/puka-puka-engine-web/**
 
 ## File
@@ -14,7 +23,7 @@ Live di GitHub Pages: **https://CapekNjor.github.io/puka-puka-engine-web/**
 | File | Isi |
 |---|---|
 | `index.html` | Satu halaman web app (UI + editor + solver). Tanpa dependensi eksternal. |
-| `engine.js` | Engine-nya (port JavaScript dari `puka_engine.cpp`) + data stage 1–50 tertanam. |
+| `engine.js` | Engine-nya (port JavaScript dari `puka_engine.cpp`) + data stage 1–50 tertanam + `detectStage()` (Stage Detector). |
 | `README.md` | File ini. |
 
 Tidak ada build step, tidak ada login, tidak ada upload, tidak ada OCR.
@@ -53,6 +62,12 @@ python3 -m http.server 8000
    Leader tidak bisa dobel. Ukuran papan bisa diganti 3×4 / 4×4, dan tangan
    (Whale/Dolphin/Turtle) bisa diatur dengan tombol +/−. Mode ini buat
    nyusun posisi — di sini bebas taruh bidak, bukan buat main.
+   Di sebelah editor ada **🔍 Stage Detector**: tiap perubahan papan
+   langsung dicocokkan ke Stage 1–50 (papan saja, tangan tidak dihitung).
+   Cocok persis → "Stage N" + tombol ▶️ Mainkan; belum cocok → 3 kandidat
+   terdekat dengan sel yang beda ditandai kuning, tombol **Pakai Stage N**
+   menyalin papan kandidat ke editor. Freeplay 51–52 bukan stage challenge,
+   jadi tidak masuk library detector.
 4. **Solve (mode ✏️ Susun Papan):** pilih depth (6/8/10), klik **Solve**. Hasilnya: bestmove
    (mis. `a2b3`, `T@c2` untuk drop, `c1d1+` kalau Turtle promosi jadi Gold),
    skor, mate-in-N kalau ada, dan PV. Klik **Mainkan langkah** untuk
@@ -108,10 +123,16 @@ Dites dengan Node sebelum dipublish (skrip tes ada di `workspace/puka-engine/`:
   dangkal karena JavaScript lebih lambat dari C++ pada batas waktu yang sama.)
 - **Freeplay 51/52 perft cocok** dengan move-gen Python independen
   (depth 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 30/30 lolos**: load stage, solve, mainkan langkah, undo,
+- **UI smoke test 37/37 lolos**: load stage, solve, mainkan langkah, undo,
   cegah Leader dobel, ganti ukuran papan, blokir Solve saat papan
   tidak valid, plus banner giliran biru di mode Main, toggle night mode,
-  dan 52 opsi stage (termasuk Freeplay 3×4 & 4×4).
+  52 opsi stage (termasuk Freeplay 3×4 & 4×4), toggle suara, dan panel
+  Stage Detector (ketemu persis Stage 1; kandidat terdekat setelah
+  Leader dipindah).
+- **Detector test lolos** (`test_detector.js`): 50/50 stage challenge
+  terdeteksi persis; 1 sel diubah → kandidat terdekat benar dengan diff 1;
+  tangan tidak memengaruhi hasil; Freeplay 51–52 dan papan kosong tidak
+  cocok persis.
 - **Play test 25+ lolos** (`test_web_play.js`): teleport ditolak, giliran
   berganti tiap langkah, drop (termasuk Turtle di kolom ujung tetap Green),
   dan game acak dari stage 1, 2, 5, 19, 33, 50 berakhir bersih.

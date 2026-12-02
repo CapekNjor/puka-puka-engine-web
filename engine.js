@@ -353,6 +353,28 @@ function searchRoot(pos, maxDepth, timeMs) {
   return res;
 }
 
+// ---- Stage Detector ----
+// Match a board against the challenge library (stages 1-50 only; Freeplay
+// 51-52 are starting positions, not challenge stages). Board only — hands
+// are not part of the match, same as the standalone detector app.
+// Returns { exact: n|null, cands: [{ n, diff, diffIdx }] } with the 3
+// nearest same-size stages, sorted by fewest differing cells, then number.
+function detectStage(p) {
+  const cands = [];
+  for (const st of STAGES) {
+    if (st.n > 50 || st.rows !== p.rows) continue;
+    const q = stageToPosition(st);
+    let diff = 0; const diffIdx = [];
+    for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+      if (q.b[r][c] !== p.b[r][c]) { diff++; diffIdx.push(r * 4 + c); }
+    }
+    cands.push({ n: st.n, diff, diffIdx });
+  }
+  cands.sort((a, b) => a.diff - b.diff || a.n - b.n);
+  const top = cands.slice(0, 3);
+  return { exact: top.length && top[0].diff === 0 ? top[0].n : null, cands: top };
+}
+
 function perft(p, depth) {
   if (depth === 0) return 1;
   if (p.terminal) return 1;
@@ -369,7 +391,7 @@ const PukaEngine = {
   newPosition, clonePosition, posKey, stageToPosition, positionToFen,
   genMoves, applyMove, evaluate, canCaptureSquare,
   sqName, moveToString, parseMoveString,
-  searchRoot, perft
+  searchRoot, perft, detectStage
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = PukaEngine;
 if (typeof window !== 'undefined') window.PukaEngine = PukaEngine;
