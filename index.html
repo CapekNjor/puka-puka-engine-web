@@ -151,7 +151,7 @@
       </select>
     </div>
     <div id="board" class="board"></div>
-    <div class="legend">Kolom Try (garis hijau): kolom paling kanan buat You, paling kiri buat Rival. Kotak: a–d kiri–kanan, 1–4 atas–bawah.</div>
+    <div class="legend" id="boardLegend">Kolom Try (garis hijau): kolom paling kanan buat You, paling kiri buat Rival. Kotak: a–d kiri–kanan, 1–4 atas–bawah.</div>
     <div class="hands" id="hands" style="margin-top:8px"></div>
     <div id="status" style="margin-top:6px"></div>
     <div class="fen" id="fen" style="margin-top:6px"></div>
@@ -160,6 +160,7 @@
       <button id="clearBtn" type="button" class="danger">Bersihkan papan</button>
       <button id="resetStageBtn" type="button">Reset ke stage</button>
       <button id="copyFenBtn" type="button">Salin FEN</button>
+      <button id="flipBtn" type="button" title="Balik papan 180° (tampilan cermin) — buat baca posisi pas main sebagai 2nd move / Merah">🔄 Balik papan</button>
     </div>
   </div>
 
@@ -261,6 +262,7 @@ let engineThinking = false;
 let lastMoveInfo = null; // {m, side} for win reason
 let drag = null; // {sel, startX, startY, moved, wasSel}
 let detect = null; // {exact, cands} from E.detectStage, edit mode only
+let flipped = false; // mirror view: board displayed rotated 180°
 
 const $ = id => document.getElementById(id);
 const boardEl = $('board'), statusEl = $('status'), handsEl = $('hands'),
@@ -370,8 +372,16 @@ function render() {
   const tryCol = pos.side === E.YOU ? pos.cols - 1 : 0;
   const dests = mode === 'play' ? destsForSelection() : [];
   const destAt = (r, c) => dests.find(m => m.tr === r && m.tc === c);
-  for (let r = 0; r < pos.rows; r++) {
-    for (let c = 0; c < pos.cols; c++) {
+  $('boardLegend').textContent = flipped
+    ? 'Papan dibalik (cermin): a–d kanan–kiri, 1–4 bawah–atas. Kolom Try (garis hijau): kolom paling kanan buat You, paling kiri buat Rival.'
+    : 'Kolom Try (garis hijau): kolom paling kanan buat You, paling kiri buat Rival. Kotak: a–d kiri–kanan, 1–4 atas–bawah.';
+  // Mirror view: when flipped, display order is rotated 180° (what was
+  // bottom-right shows top-left). Logical squares (dataset, coords,
+  // highlights) stay the same, so taps, drags and the engine are unaffected.
+  for (let dr = 0; dr < pos.rows; dr++) {
+    for (let dc = 0; dc < pos.cols; dc++) {
+      const r = flipped ? pos.rows - 1 - dr : dr;
+      const c = flipped ? pos.cols - 1 - dc : dc;
       const code = pos.b[r][c];
       const cell = document.createElement('button');
       cell.type = 'button';
@@ -582,6 +592,17 @@ function applySound() {
 function initSound() {
   try { soundOn = localStorage.getItem('puka-sound') !== 'off'; } catch (e) { soundOn = true; }
   applySound();
+}
+
+// Mirror view: only the display flips (180°); the position, rules and
+// engine keep the same logical squares, so nothing else changes.
+function applyFlip() {
+  $('flipBtn').textContent = flipped ? '🔄 Papan dibalik' : '🔄 Balik papan';
+  try { localStorage.setItem('puka-flip', flipped ? '1' : '0'); } catch (e) {}
+}
+function initFlip() {
+  try { flipped = localStorage.getItem('puka-flip') === '1'; } catch (e) { flipped = false; }
+  applyFlip();
 }
 
 // --- Play mode: apply a legal move, flip turn, maybe engine reply ---
@@ -914,9 +935,15 @@ $('soundBtn').addEventListener('click', () => {
   applySound();
   if (soundOn) sfxSelect();
 });
+$('flipBtn').addEventListener('click', () => {
+  flipped = !flipped;
+  applyFlip();
+  render();
+});
 
 initTheme();
 initSound();
+initFlip();
 resetPlayState();
 renderPalette();
 render();

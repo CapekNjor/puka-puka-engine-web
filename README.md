@@ -54,6 +54,10 @@ python3 -m http.server 8000
    langkahmu (+ balasan engine), **💡 Saran engine** nunjukin langkah terbaik
    tanpa memainkannya — saran ini selalu dihitung dengan kekuatan maksimal
    (depth 10), terpisah dari **Kekuatan** lawan yang kamu pilih (6/8/10).
+   Tombol **🔄 Balik papan** di bawah papan memutar tampilan 180° (cermin)
+   — buat baca posisi dari sudut pandang 2nd move / Merah, misal pas
+   habis main online sebagai Merah. Cuma tampilannya yang dibalik; posisi,
+   aturan, dan engine tetap sama, dan pilihan tersimpan di browser.
    Ada SFX simpel (ketuk keras pas jalan, lebih berat
    kalau menangkap, dan nada menang/seri) — dibuat langsung pakai Web Audio,
    tanpa file suara, tanpa download. Tombol 🔊 di kanan atas buat mute,
