@@ -4,15 +4,18 @@ A web app for **Puka Puka Fight (hololive Dreams)** — a Dobutsu Shogi
 variant. Play directly (blue first, against the engine or 2 players),
 pick challenge stages 1–50, Freeplay 3×4 / 4×4, or set up your own board,
 then click **Solve** and the engine gives you the best move with its score,
-mate, and PV. The default look is a **dark theme with a purple accent**
-(purple gradient title, purple primary buttons, dark cards) — the ☀️ Day
-button at the top right switches to the light theme, and the choice is
-saved in the browser.
+mate, and PV. The look is deliberately simple: a **dark theme with one
+muted purple accent**, plain text buttons, no emoji anywhere — pieces
+are shown as plain letters (L Leader, W Whale, D Dolphin, T Turtle,
+Gold Turtle on a muted gold tint). The Light button at the top right
+switches to the light theme, and the choice is saved in the browser.
+Blue (You) and red (Rival) appear only as low-saturation tints of the
+same palette, so nothing clashes.
 
-**Stage Detector is merged in here** — in ✏️ Set Up Board mode, next to
-the editor there is a 🔍 Stage Detector panel that live-matches your
+**Stage Detector is merged in here** — in Set Up Board mode, next to
+the editor there is a Stage Detector panel that live-matches your
 board against the Stage 1–50 library: on an exact match it tells you
-which stage it is (plus a ▶️ Play button); otherwise it shows the 3
+which stage it is (plus a Play button); otherwise it shows the 3
 closest candidates and a **Use Stage N** button copies a candidate's
 board into the editor. The old detector (`puka-puka-stage-detector`)
 still exists as a separate web app, but this merged version is the main
@@ -44,65 +47,65 @@ python3 -m http.server 8000
    are **Freeplay 3×4** and **Freeplay 4×4** — the standard Free Play
    starting positions (from holodori.best/tools/puka), no pieces in hand,
    blue moves first.
-2. **Play (▶️ Play mode, default):** the turn banner above the board is
-   always clear — **🔵 Blue moves first, 🔴 Red second**. Tap your piece:
-   blue dots appear on every square it can go to — only legal moves for
+2. **Play (Play mode, default):** the turn banner above the board is
+   always clear — **Blue moves first, Red second**. Tap your piece:
+   dots appear on every square it can go to — only legal moves for
    that piece, **no teleport**. Tap a dot to move, or **drag the piece**
    straight to the target square (dropping it on an illegal square snaps
    it back). To drop a piece from your hand, tap the piece in your hand
    then tap an empty square. The opponent defaults to **2 Players** (take
    turns on the same phone); it can be switched to the Engine (Red is
-   answered automatically). The hand of the side to move glows softly
-   white, so it is clear whose turn it is.
+   answered automatically). The hand of the side to move is tinted, so
+   it is clear whose turn it is.
    Win/loss/draw shows in the banner; **Undo** takes back your move (+
-   the engine's reply), **⏭️ Skip move** passes the turn without moving
+   the engine's reply), **Skip move** passes the turn without moving
    anything — handy when practising a line or adjusting a position (the
-   skipped turn is logged and can be undone), **💡 Engine hint** shows
+   skipped turn is logged and can be undone), **Engine hint** shows
    the best move without
    playing it — the hint is always calculated at maximum strength
    (depth 10), separate from the opponent **Strength** you picked (6/8/10).
    A live win estimate appears under the board whenever the side to move
-   has a forced win — e.g. "🔵 Win in 3 moves!" (shown for whoever is to
-   move; it stays empty when no forced win is found). The 💡 hint and
+   has a forced win — e.g. "Blue wins in 3 moves" (shown for whoever is to
+   move; it stays empty when no forced win is found). The hint and
    Solve announce a forced win the same way.
-   The hint's origin & target squares glow with a rotating neon purple
-   galaxy ring (light animation, only the hinted squares animate).
-   If the hint is a drop from hand, the matching hand chip glows too —
-   tap that hand piece, then the target square. The 💡 Hint button sits
+   The hint's origin & target squares get a plain soft accent outline
+   (no glow, no animation).
+   If the hint is a drop from hand, the matching hand chip is outlined too —
+   tap that hand piece, then the target square. The Hint button sits
    at the bottom right of the board (no longer in the Play card) so it is
    easy to reach without scrolling; it is hidden in Set Up Board mode.
    The green Try-column lines were removed to keep the board clean; the
    Try column is still explained in the text under the board.
-   The **🔄 Flip board** button under the board rotates the display 180°
+   The **Flip board** button under the board rotates the display 180°
    (mirror) — for reading the position from the 2nd move / Red side,
    e.g. after playing online as Red. Only the display flips; the
    position, rules, and engine stay the same, and the choice is saved in
-   the browser. Its state is unmistakable: dark blue background + 🔵
-   means the normal view, dark red background + 🔴 means flipped.
+   the browser. Its state is a soft tint: blue tint means the normal
+   view, red tint means flipped.
    There are simple SFX (a hard tap on a move, heavier on a
    capture, and win/draw tones) — made directly with Web Audio, no sound
-   files, no downloads. The 🔊 button at the top right mutes, and the
+   files, no downloads. The Sound button at the top right mutes, and the
    choice is saved in the browser. The last move's origin & target
-   squares are marked yellow/orange so they are easy to spot.
-3. **Manual editor (✏️ Set Up Board mode):** the editor sits directly
+   squares are marked with a soft accent tint so they are easy to spot.
+3. **Manual editor (Set Up Board mode):** the editor sits directly
    under the board (no scrolling to reach it). Its palette is
-   symmetrical and easy to remember: top row 🔵 Your pieces
-   (Leader/Whale/Dolphin/Turtle), bottom row 🔴 Rival pieces, and an
-   erase row below split in two equal halves — 🧽 Erase clears one
-   square, 🗑️ Erase all clears the whole board and both hands
+   symmetrical and easy to remember: top row Your pieces
+   (L Leader, W Whale, D Dolphin, T Turtle), bottom row Rival pieces, and an
+   erase row below split in two equal halves — Erase clears one
+   square, Erase all clears the whole board and both hands
    (Undo brings it back, same as Clear board). Pick a piece, then tap a square on the
    board. Tap the same square to empty it. Placing a Leader moves that
    side's existing Leader — a Leader can't be doubled. Board size can be
    switched 3×4 / 4×4, and hands (Whale/Dolphin/Turtle) can be adjusted
    with the +/− buttons. This mode is for setting up a position — pieces
    can be placed freely here, it's not for playing.
-   Next to the editor is the **🔍 Stage Detector**: every board change is
+   Next to the editor is the **Stage Detector**: every board change is
    matched live against Stages 1–50 (board only, hands don't count).
-   Exact match → "Stage N" + ▶️ Play button; no match → the 3 closest
+   Exact match → "Stage N" + Play button; no match → the 3 closest
    candidates, and the **Use Stage N** button copies a candidate's board
    into the editor. Freeplay 51–52 are not challenge stages, so they are
    not in the detector library.
-4. **Solve (✏️ Set Up Board mode):** pick a depth (6/8/10), click
+4. **Solve (Set Up Board mode):** pick a depth (6/8/10), click
    **Solve**. The result: bestmove (e.g. `a2b3`, `T@c2` for a drop,
    `c1d1+` when a Turtle promotes to Gold), score, mate-in-N if there is
    one, and PV. Click **Play move** to play the bestmove on the board.
@@ -158,21 +161,22 @@ Tested with Node before publishing (test scripts are in
   the same time cap.)
 - **Freeplay 51/52 perft matches** with an independent Python move-gen
   (depths 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 80/80 passing**: stage load, solve, play a move, undo,
+- **UI smoke test 86/86 passing**: stage load, solve, play a move, undo,
   Leader-doubling prevention, board size change, Solve blocked on an
   invalid board, plus the blue turn banner in Play mode, night mode
   toggle, 52 stage options (including Freeplay 3×4 & 4×4), sound toggle,
   and the Stage Detector panel (exact match on Stage 1; closest candidate
   after moving the Leader), board mirror on/off, no Try-column lines, the
-  hint glow (including a drop hint glowing the hand chip — Stage 4,
+  hint outline (including a drop hint outlining the hand chip — Stage 4,
   `D@d1`), the hint button sitting under the board in Play mode only,
   the default opponent being 2 Players (no engine reply after a Blue
-  move), ⏭️ Skip move passing the turn (and undoing cleanly), the
-  hand of the side to move glowing white, and the live win estimate
-  ("🔵 Win in 4 moves!" on stage 1, also announced by the hint), plus
+  move), Skip move passing the turn (and undoing cleanly), the
+  hand of the side to move tinted, and the live win estimate
+  ("Blue wins in 4 moves" on stage 1, also announced by the hint), plus
   the symmetrical setup palette (4 You / 4 Rival / Erase + Erase all
-  in equal halves, Erase all clearing the board and Undo restoring it)
-  and the Flip button's blue-normal / red-flipped state.
+  in equal halves, Erase all clearing the board and Undo restoring it),
+  the Flip button's soft blue-normal / red-flipped tint, and the
+  no-emoji simple UI (pieces as L/W/D/T letters).
 - **Detector tests passing** (`test_detector.js`): 50/50 challenge
   stages detected exactly; 1 changed cell → correct closest candidate
   with diff 1; hands don't affect the result; Freeplay 51–52 and an empty

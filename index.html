@@ -5,139 +5,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PukaEngine — Puka Puka Fight Solver</title>
 <style>
+  /* One muted palette, both themes: lavender-grey neutrals + a single
+     desaturated purple accent. Blue (You) and red (Rival) are only
+     low-saturation tints of that same palette — no bright, clashing
+     colours anywhere. */
   :root {
-    --bg: #f6f4fb; --card: #fff; --text: #221d33; --muted: #6f6a85; --muted2: #4c4763;
-    --border: #e4ddf2; --input-border: #d3cbe8; --input-bg: #fff;
-    --cell-bg: #faf9fd; --cell-border: #e4ddf2;
-    --you-bg: #dbeafe; --you-border: #60a5fa; --you-soft: #eff6ff; --you-ink: #1d4ed8;
-    --rival-bg: #fee2e2; --rival-border: #f87171; --rival-soft: #fef2f2; --rival-ink: #b91c1c;
-    --gold-bg: #fef3c7; --gold-border: #f59e0b;
-    --log-bg: #faf9fd;
-    --accent: #7c3aed; --accent-ink: #fff;
-    --shadow: 0 1px 3px rgba(40, 25, 90, .06), 0 10px 28px rgba(40, 25, 90, .07);
+    --bg: #f4f2f8; --card: #fdfcfe; --text: #2b2738; --muted: #6e6880; --muted2: #4c4763;
+    --border: #e3deee; --input-border: #d5cee6; --input-bg: #fdfcfe;
+    --cell-bg: #f8f7fb; --cell-border: #e3deee;
+    --you-bg: #e3e6f0; --you-border: #aab2cc; --you-soft: #eef0f7; --you-ink: #44507e;
+    --rival-bg: #f0e3e3; --rival-border: #c9a9a9; --rival-soft: #f7eeee; --rival-ink: #7d4a4a;
+    --gold-bg: #f3ead3; --gold-border: #d3bd8a;
+    --accent-soft: #ece7fb;
+    --log-bg: #f8f7fb;
+    --accent: #7a5fd0; --accent-ink: #fff;
+    --shadow: 0 1px 2px rgba(40, 25, 90, .05), 0 6px 18px rgba(40, 25, 90, .05);
     color-scheme: light;
   }
   [data-theme="dark"] {
-    --bg: #0e0a1e; --card: #18122e; --text: #ede9f7; --muted: #9d94c4; --muted2: #c4bde0;
-    --border: #2d2452; --input-border: #3d3270; --input-bg: #1e1738;
-    --cell-bg: #17112c; --cell-border: #2e2454;
-    --you-bg: #1d2a5e; --you-border: #5b8def; --you-soft: #1a2347; --you-ink: #8db4f8;
-    --rival-bg: #4a1526; --rival-border: #ef6a6a; --rival-soft: #3a1220; --rival-ink: #fca5a5;
-    --gold-bg: #3d2a0d; --gold-border: #d97706;
-    --log-bg: #120d24;
-    --accent: #8b5cf6; --accent-ink: #fff;
-    --shadow: 0 1px 3px rgba(0, 0, 0, .45), 0 10px 28px rgba(0, 0, 0, .4);
+    --bg: #14101f; --card: #1c1729; --text: #e6e2f0; --muted: #9d94b8; --muted2: #c4bde0;
+    --border: #2d2547; --input-border: #3d3270; --input-bg: #221b38;
+    --cell-bg: #1a1429; --cell-border: #2e2454;
+    --you-bg: #252b45; --you-border: #4a5478; --you-soft: #1f2438; --you-ink: #a8b2d8;
+    --rival-bg: #3d262b; --rival-border: #6e4448; --rival-soft: #2e1d21; --rival-ink: #d8a8a8;
+    --gold-bg: #33291a; --gold-border: #6b5a33;
+    --accent-soft: #2a2145;
+    --log-bg: #171226;
+    --accent: #9d86e8; --accent-ink: #1a1429;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(720px 320px at 50% -120px, rgba(139, 92, 246, .18), transparent 70%), var(--bg); color: var(--text); }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
   .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 40px; }
   .headrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .headrow h1 { margin: 6px 0 2px; background: linear-gradient(90deg, #c4b5fd, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; letter-spacing: -.5px; }
+  .headrow h1 { margin: 6px 0 2px; color: var(--text); font-weight: 800; letter-spacing: -.5px; }
   h1 { font-size: 22px; margin: 6px 0 2px; }
   #themeBtn, #soundBtn { font-size: 14px; padding: 6px 10px; white-space: nowrap; }
   .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: var(--shadow); }
   .card h2 { font-size: 15px; margin: 0 0 10px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .row + .row { margin-top: 8px; }
   label { font-size: 13px; color: var(--muted2); }
   select, button { font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); }
-  button { cursor: pointer; transition: background .15s, border-color .15s, transform .05s; }
-  button:active { transform: scale(.97); }
+  button { cursor: pointer; }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
   button.primary:disabled { background: var(--accent); }
-  button.danger { background: var(--input-bg); border-color: #fca5a5; color: #b91c1c; }
-  [data-theme="dark"] button.danger { color: #fca5a5; }
+  button.danger { background: var(--input-bg); border-color: var(--rival-border); color: var(--rival-ink); }
   .modetoggle { display: flex; gap: 8px; margin-bottom: 12px; }
-  .modetoggle button { flex: 1; font-size: 16px; padding: 12px 8px; font-weight: 700; }
+  .modetoggle button { flex: 1; font-size: 16px; padding: 11px 8px; font-weight: 600; }
   .modetoggle button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .turnbanner { font-size: 18px; font-weight: 800; text-align: center; padding: 12px 8px; border-radius: 12px; margin: 8px 0 4px; line-height: 1.3; }
-  .turnbanner.tb-you { background: #dbeafe; color: #1e40af; border: 2px solid #60a5fa; }
-  .turnbanner.tb-rival { background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
-  .turnbanner.tb-end { background: #dcfce7; color: #166534; border: 2px solid #4ade80; }
-  .turnbanner.tb-think { background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; }
-  [data-theme="dark"] .turnbanner.tb-you { background: #16224d; color: #bfdbfe; border-color: #3b82f6; }
-  [data-theme="dark"] .turnbanner.tb-rival { background: #451a1a; color: #fecaca; border-color: #ef4444; }
-  [data-theme="dark"] .turnbanner.tb-end { background: #12351f; color: #bbf7d0; border-color: #22c55e; }
-  [data-theme="dark"] .turnbanner.tb-think { background: #3a2a10; color: #fde68a; border-color: #d97706; }
+  .turnbanner { font-size: 17px; font-weight: 700; text-align: center; padding: 10px 8px; border-radius: 10px; margin: 8px 0 4px; line-height: 1.3; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+  .turnbanner.tb-you { background: var(--you-soft); color: var(--you-ink); border-color: var(--you-border); }
+  .turnbanner.tb-rival { background: var(--rival-soft); color: var(--rival-ink); border-color: var(--rival-border); }
+  .turnbanner.tb-end { background: var(--accent-soft); color: var(--text); border-color: var(--input-border); }
+  .turnbanner.tb-think { background: var(--gold-bg); color: var(--muted2); border-color: var(--gold-border); }
   .turnsub { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
   .stage-nav { display: flex; gap: 8px; align-items: center; }
   .stage-nav select { flex: 1; min-width: 0; }
   .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 6px; }
   .board.playing { user-select: none; -webkit-user-select: none; }
   .board.playing .cell { touch-action: none; }
-  .cell { position: relative; aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--cell-border); background: var(--cell-bg); font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-  .cell.you { background: var(--you-bg); border-color: var(--you-border); }
-  .cell.rival { background: var(--rival-bg); border-color: var(--rival-border); }
+  .cell { position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--cell-border); background: var(--cell-bg); font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .cell.you { background: var(--you-bg); border-color: var(--you-border); color: var(--you-ink); }
+  .cell.rival { background: var(--rival-bg); border-color: var(--rival-border); color: var(--rival-ink); }
   .cell.gold { background: var(--gold-bg); border-color: var(--gold-border); }
-  .cell.sel { outline: 3px solid var(--text); outline-offset: 1px; }
-  .cell.dest::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); opacity: .65; position: absolute; z-index: 2; }
-  .cell.destcap { outline: 3px solid #dc2626; outline-offset: 1px; }
-  .cell.desttry { box-shadow: inset 0 0 0 3px #16a34a, inset 0 0 0 6px #bbf7d0; }
-  .cell.hintfrom { background: #fde68a !important; }
-  .cell.hintto { box-shadow: inset 0 0 0 3px #f59e0b; }
-  /* Hint (suggestion) glow: neon purple galaxy ring, rotating.
-     Only the hinted squares animate, transform-only, so it stays cheap. */
-  .cell.suggfrom, .cell.suggto { box-shadow: 0 0 0 2px #c4b5fd, 0 0 10px #a78bfa, 0 0 24px rgba(139, 92, 246, .9), 0 0 40px rgba(139, 92, 246, .5); }
-  .cell.suggto { box-shadow: 0 0 0 3px #e9d5ff, 0 0 12px #c4b5fd, 0 0 28px rgba(167, 139, 250, .95), 0 0 44px rgba(139, 92, 246, .6); }
-  .cell.suggfrom::before, .cell.suggto::before,
-  .handchip.sugg::before {
-    content: ''; position: absolute; inset: -5px; border-radius: 15px; z-index: -1;
-    background: conic-gradient(from 0deg, #a78bfa, #e9d5ff, #7c3aed, #c4b5fd, #a78bfa);
-    animation: suggSpin 1.5s linear infinite;
-  }
-  .cell.suggto::before { animation-direction: reverse; }
-  .handchip.sugg { position: relative; box-shadow: 0 0 0 2px #c4b5fd, 0 0 10px #a78bfa, 0 0 24px rgba(139, 92, 246, .9); }
-  @keyframes suggSpin { to { transform: rotate(360deg); } }
-  .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); }
-  .cell .star { position: absolute; left: 4px; top: 0; font-size: 12px; color: #b45309; }
+  .cell.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .cell.dest::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); opacity: .55; position: absolute; z-index: 2; }
+  .cell.destcap { outline: 2px solid var(--rival-ink); outline-offset: 1px; }
+  .cell.desttry { box-shadow: inset 0 0 0 2px var(--accent); }
+  .cell.hintfrom { background: var(--accent-soft) !important; }
+  .cell.hintto { box-shadow: inset 0 0 0 2px var(--accent); }
+  /* Hint (suggestion): a plain soft accent outline, no glow, no animation. */
+  .cell.suggfrom, .cell.suggto { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); }
+  .handchip.sugg { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); font-weight: 400; }
   .legend { font-size: 12px; color: var(--muted); }
   .hands { font-size: 14px; }
   .hands b.you { color: var(--you-ink); } .hands b.rival { color: var(--rival-ink); }
-  .handchip { font-size: 16px; padding: 6px 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
-  .handchip.you { border-color: var(--you-border); background: var(--you-soft); }
-  .handchip.rival { border-color: var(--rival-border); background: var(--rival-soft); }
+  .handchip { font-size: 15px; font-weight: 600; padding: 6px 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .handchip.you { border-color: var(--you-border); background: var(--you-soft); color: var(--you-ink); }
+  .handchip.rival { border-color: var(--rival-border); background: var(--rival-soft); color: var(--rival-ink); }
   .handchip.dim { opacity: .45; }
-  .handchip.sel { outline: 3px solid var(--text); outline-offset: 1px; }
-  /* Setup palette: symmetrical 4 + 4 — top row 🔵 You, bottom row 🔴 Rival,
+  .handchip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* Setup palette: symmetrical 4 + 4 — top row You, bottom row Rival,
      erase row below split in two equal halves: Erase (one square) and
      Erase all (whole board + hands). Equal 48px targets, easy to tap
      and to remember: blue on top, red below, erase at the bottom. */
   .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .pal { font-size: 14px; padding: 10px 4px; min-height: 48px; }
-  .pal.you { border-color: var(--you-border); background: var(--you-soft); }
-  .pal.rival { border-color: var(--rival-border); background: var(--rival-soft); }
-  .pal.active { outline: 3px solid var(--text); outline-offset: -1px; font-weight: 700; }
+  .pal.you { border-color: var(--you-border); background: var(--you-soft); color: var(--you-ink); }
+  .pal.rival { border-color: var(--rival-border); background: var(--rival-soft); color: var(--rival-ink); }
+  .pal.active { outline: 2px solid var(--accent); outline-offset: -1px; font-weight: 700; }
   .pal.erase { grid-column: span 2; min-height: 44px; }
-  .pal.eraseall { grid-column: span 2; min-height: 44px; border-color: #fca5a5; color: #b91c1c; font-weight: 600; }
-  [data-theme="dark"] .pal.eraseall { color: #fca5a5; }
+  .pal.eraseall { grid-column: span 2; min-height: 44px; border-color: var(--rival-border); color: var(--rival-ink); font-weight: 600; }
   /* Manual editor lives inside the board card, directly under the board,
      so in Set Up mode the palette is reachable without scrolling. */
   .editor-inline { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
   .editor-inline h2 { font-size: 15px; margin: 0 0 8px; }
-  /* Flip board state: dark blue = normal view, dark red = flipped view. */
-  #flipBtn { background: #1d4ed8; border-color: #1e40af; color: #fff; font-weight: 600; }
-  #flipBtn.flipped { background: #991b1b; border-color: #7f1d1d; color: #fff; }
-  [data-theme="dark"] #flipBtn { background: #1e40af; border-color: #2563eb; }
-  [data-theme="dark"] #flipBtn.flipped { background: #b91c1c; border-color: #991b1b; }
+  /* Flip board state, kept muted like everything else: a soft blue tint
+     means the normal view, a soft red tint means flipped. */
+  #flipBtn { background: var(--you-soft); border-color: var(--you-border); color: var(--you-ink); font-weight: 600; }
+  #flipBtn.flipped { background: var(--rival-soft); border-color: var(--rival-border); color: var(--rival-ink); }
   .handrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; border-radius: 10px; padding: 3px 6px; }
-  /* Hand of the side to move: soft white glow-out, so the turn is clear. */
-  .handrow.active { box-shadow: 0 0 10px rgba(255, 255, 255, .55), 0 0 22px rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); }
-  [data-theme="light"] .handrow.active { box-shadow: 0 0 10px rgba(255, 255, 255, .9), 0 0 22px rgba(148, 163, 184, .4); background: #f8f7fc; }
+  /* Hand of the side to move: a soft accent tint, no glow. */
+  .handrow.active { background: var(--accent-soft); }
   .handrow .lbl { min-width: 74px; font-size: 13px; color: var(--muted2); }
   .handrow button { padding: 4px 9px; font-size: 14px; }
-  .warn { color: #b91c1c; font-size: 13px; font-weight: 600; }
-  .ok { color: #15803d; font-size: 13px; }
-  [data-theme="dark"] .warn { color: #fca5a5; }
-  [data-theme="dark"] .ok { color: #4ade80; }
+  .warn { color: var(--rival-ink); font-size: 13px; font-weight: 600; }
+  .ok { color: var(--muted2); font-size: 13px; }
   .result { font-size: 15px; }
   .result .best { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
   .result .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
   .muted { color: var(--muted); font-size: 12px; }
   .movelog { font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1.7; max-height: 130px; overflow: auto; background: var(--log-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
-  .ghost { position: fixed; left: 0; top: 0; font-size: 38px; line-height: 1; pointer-events: none; z-index: 99; transform: translate(-50%, -60%); display: none; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .ghost { position: fixed; left: 0; top: 0; font-size: 28px; font-weight: 700; line-height: 1; pointer-events: none; z-index: 99; transform: translate(-50%, -60%); display: none; }
   details { font-size: 13px; line-height: 1.55; }
   details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   table.rules { border-collapse: collapse; margin: 8px 0; }
@@ -149,14 +133,14 @@
 <div class="wrap">
   <div class="headrow">
     <h1>PukaEngine</h1>
-    <span><button id="soundBtn" type="button" title="Sound on / off">🔊</button>
-    <button id="themeBtn" type="button" title="Switch dark / light mode">🌙 Night</button></span>
+    <span><button id="soundBtn" type="button" title="Sound on / off">Sound on</button>
+    <button id="themeBtn" type="button" title="Switch dark / light mode">Light</button></span>
   </div>
   <p class="sub">Play Puka Puka Fight (hololive Dreams) — a Dobutsu Shogi variant. Runs 100% offline, no login, no uploads.</p>
 
   <div class="modetoggle">
-    <button id="modePlayBtn" type="button">▶️ Play</button>
-    <button id="modeEditBtn" type="button">✏️ Set Up Board</button>
+    <button id="modePlayBtn" type="button">Play</button>
+    <button id="modeEditBtn" type="button">Set Up Board</button>
   </div>
 
   <div class="card">
@@ -183,13 +167,13 @@
     <div id="board" class="board"></div>
     <div id="editorCard" class="editor-inline">
       <h2>Manual editor — set up the board (not for playing)</h2>
-      <p class="muted" style="margin: 0 0 8px">🔵 Top row: your pieces &nbsp;·&nbsp; 🔴 Bottom row: rival pieces — tap a piece, then tap a square.</p>
+      <p class="muted" style="margin: 0 0 8px">Top row: your pieces &nbsp;·&nbsp; Bottom row: rival pieces — tap a piece, then tap a square.</p>
       <div class="palette" id="palette"></div>
-      <p class="muted">Place pieces freely here — this is for setting up a position, not for playing. Pick a piece, then tap a square on the board. Tap the same square to empty it. 🧽 Erase clears one square; 🗑️ Erase all clears the whole board and both hands (Undo brings it back). Placing a Leader moves that side's existing Leader (a Leader can't be doubled — that was a bug in the old solver).</p>
+      <p class="muted">Place pieces freely here — this is for setting up a position, not for playing. Pick a piece, then tap a square on the board. Tap the same square to empty it. Erase clears one square; Erase all clears the whole board and both hands (Undo brings it back). Placing a Leader moves that side's existing Leader (a Leader can't be doubled — that was a bug in the old solver).</p>
       <div id="handEditor"></div>
     </div>
     <div class="row" id="hintRow" style="justify-content: flex-end; margin-top: 6px">
-      <button id="hintBtn" type="button" title="Always calculated at maximum strength (depth 10), separate from the opponent Strength setting">💡 Engine hint</button>
+      <button id="hintBtn" type="button" title="Always calculated at maximum strength (depth 10), separate from the opponent Strength setting">Engine hint</button>
     </div>
     <div id="hint" style="margin-top: 6px; font-size: 14px"></div>
     <div id="winEst" style="margin-top: 4px; font-size: 15px; font-weight: 700"></div>
@@ -199,11 +183,11 @@
     <div class="fen" id="fen" style="margin-top:6px"></div>
     <div class="row" style="margin-top:8px">
       <button id="undoBtn" type="button">Undo</button>
-      <button id="skipBtn" type="button" title="Pass the turn without moving — the other side moves next">⏭️ Skip move</button>
+      <button id="skipBtn" type="button" title="Pass the turn without moving — the other side moves next">Skip move</button>
       <button id="clearBtn" type="button" class="danger">Clear board</button>
       <button id="resetStageBtn" type="button">Reset to stage</button>
       <button id="copyFenBtn" type="button">Copy FEN</button>
-      <button id="flipBtn" type="button" title="Flip the board 180° (mirror view) — for reading the position when playing as 2nd move / Red">🔄 Flip board</button>
+      <button id="flipBtn" type="button" title="Flip the board 180° (mirror view) — for reading the position when playing as 2nd move / Red">Flip board</button>
     </div>
   </div>
 
@@ -230,7 +214,7 @@
   </div>
 
   <div class="card" id="detectorCard">
-    <h2>🔍 Stage Detector</h2>
+    <h2>Stage Detector</h2>
     <div id="detectResult" style="margin-top:8px"></div>
     <div id="detectCands" style="margin-top:8px"></div>
     <p class="muted" style="margin-top:8px">Matched from the board only (hands don't count) against the Stage 1–50 library. Freeplay stages (51–52) are not included.</p>
@@ -256,15 +240,15 @@
       <summary>Rules (summary)</summary>
       <table class="rules">
         <tr><th>Piece</th><th>Move (1 step)</th></tr>
-        <tr><td>👑 Leader</td><td>any direction</td></tr>
-        <tr><td>🐋 Whale</td><td>diagonal</td></tr>
-        <tr><td>🐬 Dolphin</td><td>horizontal / vertical</td></tr>
-        <tr><td>🐢 Turtle (Green)</td><td>forward only</td></tr>
-        <tr><td>🐢★ Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
+        <tr><td>L Leader</td><td>any direction</td></tr>
+        <tr><td>W Whale</td><td>diagonal</td></tr>
+        <tr><td>D Dolphin</td><td>horizontal / vertical</td></tr>
+        <tr><td>T Turtle (Green)</td><td>forward only</td></tr>
+        <tr><td>T Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
       </table>
       <p>Each turn: move 1 piece <b>or</b> drop 1 recruited piece on an empty square. A captured enemy piece becomes yours; a captured Turtle Gold reverts to Turtle Green in hand. A Turtle Green that <b>moves</b> into the far column becomes Gold — if dropped there directly, it stays Green.</p>
       <p>Win: push the enemy Leader into the water, or <b>Try</b> — your Leader enters the far column and the opponent can't push it on the next turn. Draw if the exact same position appears 3×. No legal moves = loss.</p>
-      <p><b>How to play here:</b> tap your piece — blue dots appear on every square it can go to (only legal moves, no teleport). Tap a dot to move, or <b>drag the piece</b> straight to the target square. To drop a piece from your hand, tap the piece in your hand, then tap an empty square. Blue always moves first, red second.</p>
+      <p><b>How to play here:</b> tap your piece — dots appear on every square it can go to (only legal moves, no teleport). Tap a dot to move, or <b>drag the piece</b> straight to the target square. To drop a piece from your hand, tap the piece in your hand, then tap an empty square. Blue always moves first, red second.</p>
     </details>
   </div>
   <p class="muted">PukaEngine Web — a JavaScript port of the PukaEngine C++ engine (negamax + alpha-beta + transposition table + quiescence). Stage 1–50 data is embedded in the page.</p>
@@ -275,7 +259,7 @@
 <script>
 'use strict';
 const E = window.PukaEngine;
-const EMOJI = { 1: '👑', 2: '🐋', 3: '🐬', 4: '🐢', 5: '🐢' };
+const LETTER = { 1: 'L', 2: 'W', 3: 'D', 4: 'T', 5: 'T' }; // pieces as plain letters, no emoji
 const NAME = { 1: 'Leader', 2: 'Whale', 3: 'Dolphin', 4: 'Turtle', 5: 'Turtle (Gold)' };
 
 let pos = E.stageToPosition(E.STAGES[0]);
@@ -314,7 +298,7 @@ let currentTheme = 'dark';
 function applyTheme(t) {
   currentTheme = t;
   if (document.documentElement) document.documentElement.dataset.theme = t;
-  $('themeBtn').textContent = t === 'dark' ? '☀️ Day' : '🌙 Night';
+  $('themeBtn').textContent = t === 'dark' ? 'Light' : 'Dark';
   try { localStorage.setItem('puka-theme2', t); } catch (e) {}
 }
 function initTheme() {
@@ -363,11 +347,11 @@ function winReason() {
   return ' — the opponent has no legal moves.';
 }
 function turnText() {
-  if (pos.terminal === 1) return '🏆 🔵 BLUE WINS!' + winReason();
-  if (pos.terminal === 2) return '🏆 🔴 RED WINS!' + winReason();
-  if (pos.terminal === 3) return '🤝 DRAW — same position appeared 3×';
-  if (engineThinking) return '⏳ 🔴 Red is thinking…';
-  return pos.side === E.YOU ? "🔵 BLUE'S TURN — your move" : "🔴 RED'S TURN — opponent's move";
+  if (pos.terminal === 1) return 'BLUE WINS!' + winReason();
+  if (pos.terminal === 2) return 'RED WINS!' + winReason();
+  if (pos.terminal === 3) return 'DRAW — same position appeared 3×';
+  if (engineThinking) return 'Red is thinking…';
+  return pos.side === E.YOU ? "BLUE'S TURN — your move" : "RED'S TURN — opponent's move";
 }
 function turnClass() {
   if (pos.terminal) return 'tb-end';
@@ -400,7 +384,7 @@ function render() {
     turnBannerEl.className = 'turnbanner ' + turnClass();
     turnSubEl.textContent = pos.terminal
       ? 'Press Rematch to play again.'
-      : 'Tap your piece, then tap a blue dot — or drag the piece. Blue first, red second.';
+      : 'Tap your piece, then tap a dot — or drag the piece. Blue first, red second.';
     const logEl = $('moveLog');
     logEl.innerHTML = moveLog.length
       ? moveLog.map((s, i) => (i + 1) + '. ' + s).slice(-12).join('<br>')
@@ -434,12 +418,7 @@ function render() {
         const t = Math.abs(code);
         cell.classList.add(side === E.YOU ? 'you' : 'rival');
         if (t === E.GOLD) cell.classList.add('gold');
-        cell.textContent = EMOJI[t];
-        if (t === E.GOLD) {
-          const star = document.createElement('span');
-          star.className = 'star'; star.textContent = '★';
-          cell.appendChild(star);
-        }
+        cell.textContent = LETTER[t]; // Gold Turtle is the same letter on a gold-tinted cell
       }
       if (mode === 'play' && sel && sel.kind === 'board' && sel.r === r && sel.c === c)
         cell.classList.add('sel');
@@ -474,21 +453,21 @@ function render() {
         const n = pos.hand[side][t];
         if (!n) continue;
         const isSel = sel && sel.kind === 'hand' && sel.type === t && side === pos.side;
-        // Hint is a drop from hand: glow the suggested hand chip.
+        // Hint is a drop from hand: outline the suggested hand chip.
         const isSugg = hint && hint.isDrop && hint.piece === t && side === pos.side;
         s += '<button type="button" class="handchip ' + (side === E.YOU ? 'you' : 'rival') +
           (side !== pos.side ? ' dim' : '') + (isSel ? ' sel' : '') + (isSugg ? ' sugg' : '') +
-          '" data-hand="' + side + ':' + t + '">' + EMOJI[t] + ' × ' + n + '</button>';
+          '" data-hand="' + side + ':' + t + '">' + LETTER[t] + ' × ' + n + '</button>';
       }
       return s || '—';
     };
-    handsEl.innerHTML = '<div class="handrow' + (pos.side === E.YOU && !pos.terminal ? ' active' : '') + '"><span class="lbl">Hand 🔵:</span>' + chipRow(E.YOU) + '</div>' +
-      '<div class="handrow' + (pos.side === E.RIVAL && !pos.terminal ? ' active' : '') + '"><span class="lbl">Hand 🔴:</span>' + chipRow(E.RIVAL) + '</div>';
+    handsEl.innerHTML = '<div class="handrow' + (pos.side === E.YOU && !pos.terminal ? ' active' : '') + '"><span class="lbl">Blue hand:</span>' + chipRow(E.YOU) + '</div>' +
+      '<div class="handrow' + (pos.side === E.RIVAL && !pos.terminal ? ' active' : '') + '"><span class="lbl">Red hand:</span>' + chipRow(E.RIVAL) + '</div>';
   } else {
     const handStr = side => {
       const parts = [];
       for (let t = E.WHALE; t <= E.TURTLE; t++)
-        for (let i = 0; i < pos.hand[side][t]; i++) parts.push(EMOJI[t]);
+        for (let i = 0; i < pos.hand[side][t]; i++) parts.push(LETTER[t]);
       return parts.join(' ') || '—';
     };
     handsEl.innerHTML = '<b class="you">Your hand:</b> ' + handStr(E.YOU) +
@@ -505,10 +484,10 @@ function render() {
     else if (pos.terminal === 3) msg = '<span class="ok">Draw — the same position appeared 3×.</span>';
     else if (lastMoveInfo) {
       if (lastMoveInfo.skip) {
-        msg = '<span class="ok">' + (lastMoveInfo.side === E.YOU ? '🔵 ' : '🔴 ') + 'skipped the move.</span>';
+        msg = '<span class="ok">' + (lastMoveInfo.side === E.YOU ? 'Blue ' : 'Red ') + 'skipped the move.</span>';
       } else {
         const lm = lastMoveInfo.m;
-        msg = '<span class="ok">Last move: ' + (lastMoveInfo.side === E.YOU ? '🔵 ' : '🔴 ') + E.moveToString(lm) +
+        msg = '<span class="ok">Last move: ' + (lastMoveInfo.side === E.YOU ? 'Blue ' : 'Red ') + E.moveToString(lm) +
           (lm.captured ? ' captures ' + NAME[lm.captured] : '') +
           (lm.isPromotion ? ' — Turtle became Gold' : '') + (lm.isTry ? ' — Try!' : '') + '</span>';
       }
@@ -533,9 +512,9 @@ function renderDetector() {
   if (mode !== 'edit' || !detect) { resEl.innerHTML = ''; candEl.innerHTML = ''; return; }
   if (detect.exact) {
     const st = E.STAGES[detect.exact - 1];
-    resEl.innerHTML = '<span class="ok">🎉 This board exactly matches <b>Stage ' + detect.exact +
+    resEl.innerHTML = '<span class="ok">This board exactly matches <b>Stage ' + detect.exact +
       '</b> (' + st.rows + '×4).</span>';
-    candEl.innerHTML = '<div class="row"><button type="button" class="primary" id="detectPlayBtn">▶️ Play Stage ' +
+    candEl.innerHTML = '<div class="row"><button type="button" class="primary" id="detectPlayBtn">Play Stage ' +
       detect.exact + '</button></div>';
     $('detectPlayBtn').addEventListener('click', () => setMode('play'));
   } else {
@@ -564,7 +543,7 @@ function renderHandEditor() {
       minus.type = 'button'; minus.textContent = '−';
       minus.addEventListener('click', () => setHand(side, t, -1));
       const mid = document.createElement('span');
-      mid.textContent = EMOJI[t] + ' × ' + pos.hand[side][t];
+      mid.textContent = LETTER[t] + ' × ' + pos.hand[side][t];
       const plus = document.createElement('button');
       plus.type = 'button'; plus.textContent = '+';
       plus.addEventListener('click', () => setHand(side, t, 1));
@@ -601,13 +580,13 @@ function renderPalette() {
   };
   for (const side of [E.YOU, E.RIVAL]) {
     for (const t of [E.LEADER, E.WHALE, E.DOLPHIN, E.TURTLE]) {
-      mk(EMOJI[t] + ' ' + NAME[t], side === E.YOU ? 'you' : 'rival', { side, type: t });
+      mk(LETTER[t] + ' ' + NAME[t], side === E.YOU ? 'you' : 'rival', { side, type: t });
     }
   }
-  mk('🧽 Erase', 'erase', { eraser: true });
+  mk('Erase', 'erase', { eraser: true });
   // Erase all is an action, not a brush — its own button, same row as Erase.
   const ea = document.createElement('button');
-  ea.type = 'button'; ea.className = 'pal eraseall'; ea.textContent = '🗑️ Erase all';
+  ea.type = 'button'; ea.className = 'pal eraseall'; ea.textContent = 'Erase all';
   ea.title = 'Clear every piece from the board and both hands (Undo brings it back)';
   ea.addEventListener('click', clearBoard);
   el.appendChild(ea);
@@ -646,7 +625,7 @@ function sfxIllegal() { const c = ac(); if (!c) return; tone(c, 180, 0.12, 'squa
 function sfxWin() { const c = ac(); if (!c) return; [523, 659, 784].forEach((f, i) => tone(c, f, 0.2, 'sine', 0.45, i * 0.09)); }
 function sfxDraw() { const c = ac(); if (!c) return; tone(c, 440, 0.22, 'sine', 0.4); }
 function applySound() {
-  $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  $('soundBtn').textContent = soundOn ? 'Sound on' : 'Sound off';
   try { localStorage.setItem('puka-sound', soundOn ? 'on' : 'off'); } catch (e) {}
 }
 function initSound() {
@@ -657,10 +636,9 @@ function initSound() {
 // Mirror view: only the display flips (180°); the position, rules and
 // engine keep the same logical squares, so nothing else changes.
 function applyFlip() {
-  // State is unmistakable: dark-blue background + 🔵 = normal view,
-  // dark-red background + 🔴 = flipped (mirror) view.
+  // State: a soft blue tint = normal view, a soft red tint = flipped view.
   const btn = $('flipBtn');
-  btn.textContent = flipped ? '🔴 🔄 Board flipped' : '🔵 🔄 Flip board';
+  btn.textContent = flipped ? 'Board flipped' : 'Flip board';
   btn.classList.toggle('flipped', flipped);
   try { localStorage.setItem('puka-flip', flipped ? '1' : '0'); } catch (e) {}
 }
@@ -688,7 +666,7 @@ function startGame() {
 function applyPlayMove(m) {
   const mover = pos.side;
   playHist.push(ser(pos));
-  moveLog.push((mover === E.YOU ? '🔵 ' : '🔴 ') + E.moveToString(m) +
+  moveLog.push((mover === E.YOU ? 'Blue ' : 'Red ') + E.moveToString(m) +
     (m.captured ? ' ×' + NAME[m.captured] : '') +
     (m.isPromotion ? ' +Gold' : '') + (m.isTry ? ' Try!' : ''));
   pos = E.applyMove(pos, m);
@@ -739,7 +717,7 @@ function skipMove() {
   if (!canPlayNow()) return;
   const skipper = pos.side;
   playHist.push(ser(pos));
-  moveLog.push((skipper === E.YOU ? '🔵 ' : '🔴 ') + 'skip');
+  moveLog.push((skipper === E.YOU ? 'Blue ' : 'Red ') + 'skip');
   pos.side = skipper === E.YOU ? E.RIVAL : E.YOU;
   lastMoveInfo = { skip: true, side: skipper };
   const key = E.posKey(pos);
@@ -754,7 +732,7 @@ function skipMove() {
   else updateWinEst();
 }
 // Live win estimate: if the side to move has a forced win, show how many
-// moves away it is (e.g. "🔵 Win in 3 moves!"). Runs after the move has
+// moves away it is (e.g. "Blue wins in 3 moves"). Runs after the move has
 // rendered, with a short 300 ms cap, and only shows when a mate is found
 // — otherwise it stays empty. The position key guards against stale
 // results when moves happen quickly.
@@ -768,8 +746,8 @@ function updateWinEst() {
     try {
       const res = E.searchRoot(pos, 8, 300);
       if (res.mate && E.posKey(pos) === key) {
-        el.textContent = (pos.side === E.YOU ? '🔵 ' : '🔴 ') + 'Win in ' + res.mateIn +
-          (res.mateIn === 1 ? ' move!' : ' moves!') + ' 🏆';
+        el.textContent = (pos.side === E.YOU ? 'Blue' : 'Red') + ' wins in ' + res.mateIn +
+          (res.mateIn === 1 ? ' move' : ' moves');
       }
     } catch (err) { /* leave empty */ }
   }, 30);
@@ -785,10 +763,10 @@ function hintMove() {
       const res = E.searchRoot(pos, 10, 1000);
       if (res.best) {
         hint = { fr: res.best.fr, fc: res.best.fc, tr: res.best.tr, tc: res.best.tc, isDrop: res.best.isDrop, piece: res.best.piece };
-        const mateTxt = res.mate ? ' 🏆 Win in ' + res.mateIn + (res.mateIn === 1 ? ' move!' : ' moves!') : '';
+        const mateTxt = res.mate ? ' — Win in ' + res.mateIn + (res.mateIn === 1 ? ' move' : ' moves') : '';
         $('hint').innerHTML = res.best.isDrop
-          ? 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap ' + EMOJI[res.best.piece] + ' in your hand, then the target square.'
-          : 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap the glowing purple piece, then the target square.';
+          ? 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap ' + LETTER[res.best.piece] + ' in your hand, then the target square.'
+          : 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap the outlined piece, then the target square.';
       } else $('hint').textContent = 'No legal moves.';
     } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
     render();
@@ -852,13 +830,13 @@ function onCellPointerDown(ev, r, c) {
   const code = pos.b[r][c];
   if (!isOwnPiece(code)) return;
   ev.preventDefault();
-  beginDrag({ kind: 'board', r, c }, EMOJI[Math.abs(code)], ev);
+  beginDrag({ kind: 'board', r, c }, LETTER[Math.abs(code)], ev);
 }
 function onChipPointerDown(ev, side, type) {
   if (!canPlayNow()) return;
   if (side !== pos.side || pos.hand[side][type] <= 0) return;
   ev.preventDefault();
-  beginDrag({ kind: 'hand', type }, EMOJI[type], ev);
+  beginDrag({ kind: 'hand', type }, LETTER[type], ev);
 }
 function onDragMove(ev) {
   if (!drag) return;
@@ -934,7 +912,7 @@ function loadStage(n) {
 
 function setMode(m) {
   if (m === 'play' && !leadersValid()) {
-    statusEl.innerHTML = '<span class="warn">Can\'t play — each side needs exactly 1 Leader. Set up the board in ✏️ Set Up Board mode first.</span>';
+    statusEl.innerHTML = '<span class="warn">Can\'t play — each side needs exactly 1 Leader. Set up the board in Set Up Board mode first.</span>';
     return;
   }
   mode = m;
@@ -960,7 +938,7 @@ function solve() {
           (m.isPromotion ? ' — Turtle became Gold' : '') +
           (m.isTry ? ' — Try!' : '');
       }
-      let html = (res.mate ? '<div>🏆 <b>Forced win in ' + res.mateIn + (res.mateIn === 1 ? ' move' : ' moves') + '</b></div>' : '') +
+      let html = (res.mate ? '<div><b>Forced win in ' + res.mateIn + (res.mateIn === 1 ? ' move' : ' moves') + '</b></div>' : '') +
         '<div>Best move: <span class="best">' + res.bestStr + '</span></div>' +
         '<div>' + desc + '</div>' +
         '<div>Score: <b>' + (res.mate ? 'mate in ' + res.mateIn : res.score) + '</b>' +
