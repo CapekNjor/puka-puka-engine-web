@@ -50,12 +50,21 @@ python3 -m http.server 8000
    that piece, **no teleport**. Tap a dot to move, or **drag the piece**
    straight to the target square (dropping it on an illegal square snaps
    it back). To drop a piece from your hand, tap the piece in your hand
-   then tap an empty square. The opponent can be the Engine (Red is
-   answered automatically) or 2 Players (take turns on the same phone).
+   then tap an empty square. The opponent defaults to **2 Players** (take
+   turns on the same phone); it can be switched to the Engine (Red is
+   answered automatically). The hand of the side to move glows softly
+   white, so it is clear whose turn it is.
    Win/loss/draw shows in the banner; **Undo** takes back your move (+
-   the engine's reply), **💡 Engine hint** shows the best move without
+   the engine's reply), **⏭️ Skip move** passes the turn without moving
+   anything — handy when practising a line or adjusting a position (the
+   skipped turn is logged and can be undone), **💡 Engine hint** shows
+   the best move without
    playing it — the hint is always calculated at maximum strength
    (depth 10), separate from the opponent **Strength** you picked (6/8/10).
+   A live win estimate appears under the board whenever the side to move
+   has a forced win — e.g. "🔵 Win in 3 moves!" (shown for whoever is to
+   move; it stays empty when no forced win is found). The 💡 hint and
+   Solve announce a forced win the same way.
    The hint's origin & target squares glow with a rotating neon purple
    galaxy ring (light animation, only the hinted squares animate).
    If the hint is a drop from hand, the matching hand chip glows too —
@@ -142,14 +151,18 @@ Tested with Node before publishing (test scripts are in
   the same time cap.)
 - **Freeplay 51/52 perft matches** with an independent Python move-gen
   (depths 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 54/54 passing**: stage load, solve, play a move, undo,
+- **UI smoke test 69/69 passing**: stage load, solve, play a move, undo,
   Leader-doubling prevention, board size change, Solve blocked on an
   invalid board, plus the blue turn banner in Play mode, night mode
   toggle, 52 stage options (including Freeplay 3×4 & 4×4), sound toggle,
   and the Stage Detector panel (exact match on Stage 1; closest candidate
   after moving the Leader), board mirror on/off, no Try-column lines, the
   hint glow (including a drop hint glowing the hand chip — Stage 4,
-  `D@d1`), and the hint button sitting under the board in Play mode only.
+  `D@d1`), the hint button sitting under the board in Play mode only,
+  the default opponent being 2 Players (no engine reply after a Blue
+  move), ⏭️ Skip move passing the turn (and undoing cleanly), the
+  hand of the side to move glowing white, and the live win estimate
+  ("🔵 Win in 4 moves!" on stage 1, also announced by the hint).
 - **Detector tests passing** (`test_detector.js`): 50/50 challenge
   stages detected exactly; 1 changed cell → correct closest candidate
   with diff 1; hands don't affect the result; Freeplay 51–52 and an empty

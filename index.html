@@ -106,7 +106,10 @@
   .pal.you { border-color: var(--you-border); background: var(--you-soft); }
   .pal.rival { border-color: var(--rival-border); background: var(--rival-soft); }
   .pal.active { outline: 3px solid var(--text); outline-offset: -1px; font-weight: 700; }
-  .handrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .handrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; border-radius: 10px; padding: 3px 6px; }
+  /* Hand of the side to move: soft white glow-out, so the turn is clear. */
+  .handrow.active { box-shadow: 0 0 10px rgba(255, 255, 255, .55), 0 0 22px rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); }
+  [data-theme="light"] .handrow.active { box-shadow: 0 0 10px rgba(255, 255, 255, .9), 0 0 22px rgba(148, 163, 184, .4); background: #f8f7fc; }
   .handrow .lbl { min-width: 74px; font-size: 13px; color: var(--muted2); }
   .handrow button { padding: 4px 9px; font-size: 14px; }
   .warn { color: #b91c1c; font-size: 13px; font-weight: 600; }
@@ -166,12 +169,14 @@
       <button id="hintBtn" type="button" title="Always calculated at maximum strength (depth 10), separate from the opponent Strength setting">💡 Engine hint</button>
     </div>
     <div id="hint" style="margin-top: 6px; font-size: 14px"></div>
+    <div id="winEst" style="margin-top: 4px; font-size: 15px; font-weight: 700"></div>
     <div class="legend" id="boardLegend">Squares: a–d left–right, 1–4 top–bottom. Try column: rightmost for You, leftmost for Rival.</div>
     <div class="hands" id="hands" style="margin-top:8px"></div>
     <div id="status" style="margin-top:6px"></div>
     <div class="fen" id="fen" style="margin-top:6px"></div>
     <div class="row" style="margin-top:8px">
       <button id="undoBtn" type="button">Undo</button>
+      <button id="skipBtn" type="button" title="Pass the turn without moving — the other side moves next">⏭️ Skip move</button>
       <button id="clearBtn" type="button" class="danger">Clear board</button>
       <button id="resetStageBtn" type="button">Reset to stage</button>
       <button id="copyFenBtn" type="button">Copy FEN</button>
@@ -185,7 +190,7 @@
       <label for="oppSelect">Opponent</label>
       <select id="oppSelect">
         <option value="engine">Engine (Red)</option>
-        <option value="human">2 Players (take turns on the same phone)</option>
+        <option value="human" selected>2 Players (take turns on the same phone)</option>
       </select>
       <label for="depthPlaySelect">Strength</label>
       <select id="depthPlaySelect">
@@ -266,7 +271,7 @@ let lastResult = null;
 
 // --- Play mode state ---
 let mode = 'play'; // 'play' | 'edit'
-let opponent = 'engine'; // 'engine' | 'human'
+let opponent = 'human'; // 'engine' | 'human' (default: 2 Players)
 let sel = null; // {kind:'board', r, c} | {kind:'hand', type}
 let hint = null; // {fr, fc, tr, tc}
 let playHist = []; // serialised positions, one per applied play move
@@ -335,6 +340,7 @@ function destsForSelection() {
 
 function winReason() {
   if (!lastMoveInfo) return '';
+  if (lastMoveInfo.skip) return ' — the opponent has no legal moves.';
   const m = lastMoveInfo.m;
   if (m.captured === E.LEADER) return ' — the enemy Leader fell into the water!';
   if (m.isTry) return ' — Try! The Leader reached the far column.';
@@ -368,6 +374,9 @@ function render() {
   $('hintRow').style.display = mode === 'play' ? '' : 'none';
   $('hint').style.display = mode === 'play' ? '' : 'none';
   if (mode !== 'play') $('hint').innerHTML = '';
+  $('winEst').style.display = mode === 'play' ? '' : 'none';
+  $('skipBtn').style.display = mode === 'play' ? '' : 'none';
+  $('skipBtn').disabled = !canPlayNow();
   turnBannerEl.style.display = mode === 'play' ? '' : 'none';
   turnSubEl.style.display = mode === 'play' ? '' : 'none';
   if (mode === 'play') {
@@ -427,7 +436,7 @@ function render() {
       if (hint) {
         if (hint.fr === r && hint.fc === c) cell.classList.add('suggfrom');
         if (hint.tr === r && hint.tc === c) cell.classList.add('suggto');
-      } else if (mode === 'play' && lastMoveInfo) {
+      } else if (mode === 'play' && lastMoveInfo && lastMoveInfo.m) {
         // Highlight the last move so it is easy to spot.
         const lm = lastMoveInfo.m;
         if (!lm.isDrop && lm.fr === r && lm.fc === c) cell.classList.add('hintfrom');
@@ -457,8 +466,8 @@ function render() {
       }
       return s || '—';
     };
-    handsEl.innerHTML = '<div class="handrow"><span class="lbl">Hand 🔵:</span>' + chipRow(E.YOU) + '</div>' +
-      '<div class="handrow"><span class="lbl">Hand 🔴:</span>' + chipRow(E.RIVAL) + '</div>';
+    handsEl.innerHTML = '<div class="handrow' + (pos.side === E.YOU && !pos.terminal ? ' active' : '') + '"><span class="lbl">Hand 🔵:</span>' + chipRow(E.YOU) + '</div>' +
+      '<div class="handrow' + (pos.side === E.RIVAL && !pos.terminal ? ' active' : '') + '"><span class="lbl">Hand 🔴:</span>' + chipRow(E.RIVAL) + '</div>';
   } else {
     const handStr = side => {
       const parts = [];
@@ -479,10 +488,14 @@ function render() {
     else if (pos.terminal === 2) msg = '<span class="ok">Red wins.' + winReason() + '</span>';
     else if (pos.terminal === 3) msg = '<span class="ok">Draw — the same position appeared 3×.</span>';
     else if (lastMoveInfo) {
-      const lm = lastMoveInfo.m;
-      msg = '<span class="ok">Last move: ' + (lastMoveInfo.side === E.YOU ? '🔵 ' : '🔴 ') + E.moveToString(lm) +
-        (lm.captured ? ' captures ' + NAME[lm.captured] : '') +
-        (lm.isPromotion ? ' — Turtle became Gold' : '') + (lm.isTry ? ' — Try!' : '') + '</span>';
+      if (lastMoveInfo.skip) {
+        msg = '<span class="ok">' + (lastMoveInfo.side === E.YOU ? '🔵 ' : '🔴 ') + 'skipped the move.</span>';
+      } else {
+        const lm = lastMoveInfo.m;
+        msg = '<span class="ok">Last move: ' + (lastMoveInfo.side === E.YOU ? '🔵 ' : '🔴 ') + E.moveToString(lm) +
+          (lm.captured ? ' captures ' + NAME[lm.captured] : '') +
+          (lm.isPromotion ? ' — Turtle became Gold' : '') + (lm.isTry ? ' — Try!' : '') + '</span>';
+      }
     } else msg = '<span class="ok">' + (stageNo ? stageLabelByNo(stageNo) : 'Manual board') + ' — Blue moves first.</span>';
   } else {
     if (pos.terminal === 1) msg = '<span class="ok">You win.</span>';
@@ -623,6 +636,7 @@ function resetPlayState() {
   engineThinking = false; lastMoveInfo = null;
   gameHistory = {}; gameHistory[E.posKey(pos)] = 1;
   $('hint').textContent = '';
+  $('winEst').textContent = '';
 }
 function startGame() {
   if (stageNo) pos = E.stageToPosition(E.STAGES[stageNo - 1]);
@@ -630,6 +644,7 @@ function startGame() {
   pos.terminal = 0;
   resetPlayState();
   render();
+  updateWinEst();
 }
 function applyPlayMove(m) {
   const mover = pos.side;
@@ -651,6 +666,7 @@ function applyPlayMove(m) {
   if (pos.terminal === 3) setTimeout(sfxDraw, 180);
   else if (pos.terminal) setTimeout(sfxWin, 180);
   if (!pos.terminal && opponent === 'engine' && pos.side === E.RIVAL) engineReply();
+  else updateWinEst();
 }
 function engineReply() {
   engineThinking = true; render();
@@ -674,6 +690,50 @@ function playUndo() {
   for (const s of playHist) { const k = E.posKey(deser(s)); gameHistory[k] = (gameHistory[k] || 0) + 1; }
   const k = E.posKey(pos); gameHistory[k] = (gameHistory[k] || 0) + 1;
   render();
+  updateWinEst();
+}
+// Skip move: pass the turn without moving anything (practice / adjusting
+// a position — not a real game rule). The skipped turn is logged and can
+// be undone like a normal move. posKey includes the side to move, so the
+// repetition check stays correct after a skip.
+function skipMove() {
+  if (!canPlayNow()) return;
+  const skipper = pos.side;
+  playHist.push(ser(pos));
+  moveLog.push((skipper === E.YOU ? '🔵 ' : '🔴 ') + 'skip');
+  pos.side = skipper === E.YOU ? E.RIVAL : E.YOU;
+  lastMoveInfo = { skip: true, side: skipper };
+  const key = E.posKey(pos);
+  gameHistory[key] = (gameHistory[key] || 0) + 1;
+  if (!pos.terminal) {
+    if (gameHistory[key] >= 3) pos.terminal = 3; // draw, 3x repetition
+    else if (legalMoves().length === 0) pos.terminal = skipper === E.YOU ? 1 : 2; // no legal moves = loss
+  }
+  sel = null; hint = null;
+  render();
+  if (!pos.terminal && opponent === 'engine' && pos.side === E.RIVAL) engineReply();
+  else updateWinEst();
+}
+// Live win estimate: if the side to move has a forced win, show how many
+// moves away it is (e.g. "🔵 Win in 3 moves!"). Runs after the move has
+// rendered, with a short 300 ms cap, and only shows when a mate is found
+// — otherwise it stays empty. The position key guards against stale
+// results when moves happen quickly.
+function updateWinEst() {
+  const el = $('winEst');
+  if (mode !== 'play' || pos.terminal) { el.textContent = ''; return; }
+  const key = E.posKey(pos);
+  el.textContent = '';
+  setTimeout(() => {
+    if (mode !== 'play' || pos.terminal || E.posKey(pos) !== key) return;
+    try {
+      const res = E.searchRoot(pos, 8, 300);
+      if (res.mate && E.posKey(pos) === key) {
+        el.textContent = (pos.side === E.YOU ? '🔵 ' : '🔴 ') + 'Win in ' + res.mateIn +
+          (res.mateIn === 1 ? ' move!' : ' moves!') + ' 🏆';
+      }
+    } catch (err) { /* leave empty */ }
+  }, 30);
 }
 function hintMove() {
   if (pos.terminal || engineThinking) return;
@@ -686,9 +746,10 @@ function hintMove() {
       const res = E.searchRoot(pos, 10, 1000);
       if (res.best) {
         hint = { fr: res.best.fr, fc: res.best.fc, tr: res.best.tr, tc: res.best.tc, isDrop: res.best.isDrop, piece: res.best.piece };
+        const mateTxt = res.mate ? ' 🏆 Win in ' + res.mateIn + (res.mateIn === 1 ? ' move!' : ' moves!') : '';
         $('hint').innerHTML = res.best.isDrop
-          ? 'Engine hint (strongest): <b>' + res.bestStr + '</b> — tap ' + EMOJI[res.best.piece] + ' in your hand, then the target square.'
-          : 'Engine hint (strongest): <b>' + res.bestStr + '</b> — tap the glowing purple piece, then the target square.';
+          ? 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap ' + EMOJI[res.best.piece] + ' in your hand, then the target square.'
+          : 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap the glowing purple piece, then the target square.';
       } else $('hint').textContent = 'No legal moves.';
     } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
     render();
@@ -829,6 +890,7 @@ function loadStage(n) {
   $('stageSelect').value = String(n);
   resetPlayState();
   render();
+  updateWinEst();
 }
 
 function setMode(m) {
@@ -859,7 +921,8 @@ function solve() {
           (m.isPromotion ? ' — Turtle became Gold' : '') +
           (m.isTry ? ' — Try!' : '');
       }
-      let html = '<div>Best move: <span class="best">' + res.bestStr + '</span></div>' +
+      let html = (res.mate ? '<div>🏆 <b>Forced win in ' + res.mateIn + (res.mateIn === 1 ? ' move' : ' moves') + '</b></div>' : '') +
+        '<div>Best move: <span class="best">' + res.bestStr + '</span></div>' +
         '<div>' + desc + '</div>' +
         '<div>Score: <b>' + (res.mate ? 'mate in ' + res.mateIn : res.score) + '</b>' +
         ' · depth ' + res.depth + ' · ' + res.nodes + ' nodes · ' + res.timeMs + ' ms</div>';
@@ -940,6 +1003,7 @@ $('modeEditBtn').addEventListener('click', () => setMode('edit'));
 $('startBtn').addEventListener('click', startGame);
 $('rematchBtn').addEventListener('click', startGame);
 $('hintBtn').addEventListener('click', hintMove);
+$('skipBtn').addEventListener('click', skipMove);
 $('oppSelect').addEventListener('change', () => { opponent = $('oppSelect').value; });
 $('themeBtn').addEventListener('click', () => {
   applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
