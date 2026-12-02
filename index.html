@@ -78,16 +78,18 @@
   .cell.desttry { box-shadow: inset 0 0 0 3px #16a34a, inset 0 0 0 6px #bbf7d0; }
   .cell.hintfrom { background: #fde68a !important; }
   .cell.hintto { box-shadow: inset 0 0 0 3px #f59e0b; }
-  /* Hint (suggestion) squares: simple rotating purple galaxy ring.
-     Only 2 cells animate, transform-only, so it stays cheap on CPU. */
-  .cell.suggfrom, .cell.suggto { box-shadow: 0 0 0 2px #8b5cf6, 0 0 14px rgba(139, 92, 246, .7); }
-  .cell.suggto { box-shadow: 0 0 0 3px #a78bfa, 0 0 18px rgba(167, 139, 250, .85); }
-  .cell.suggfrom::before, .cell.suggto::before {
-    content: ''; position: absolute; inset: -4px; border-radius: 14px; z-index: -1;
-    background: conic-gradient(from 0deg, #7c3aed, #c4b5fd, #4c1d95, #a78bfa, #7c3aed);
-    animation: suggSpin 1.8s linear infinite;
+  /* Hint (suggestion) glow: neon purple galaxy ring, rotating.
+     Only the hinted squares animate, transform-only, so it stays cheap. */
+  .cell.suggfrom, .cell.suggto { box-shadow: 0 0 0 2px #c4b5fd, 0 0 10px #a78bfa, 0 0 24px rgba(139, 92, 246, .9), 0 0 40px rgba(139, 92, 246, .5); }
+  .cell.suggto { box-shadow: 0 0 0 3px #e9d5ff, 0 0 12px #c4b5fd, 0 0 28px rgba(167, 139, 250, .95), 0 0 44px rgba(139, 92, 246, .6); }
+  .cell.suggfrom::before, .cell.suggto::before,
+  .handchip.sugg::before {
+    content: ''; position: absolute; inset: -5px; border-radius: 15px; z-index: -1;
+    background: conic-gradient(from 0deg, #a78bfa, #e9d5ff, #7c3aed, #c4b5fd, #a78bfa);
+    animation: suggSpin 1.5s linear infinite;
   }
   .cell.suggto::before { animation-direction: reverse; }
+  .handchip.sugg { position: relative; box-shadow: 0 0 0 2px #c4b5fd, 0 0 10px #a78bfa, 0 0 24px rgba(139, 92, 246, .9); }
   @keyframes suggSpin { to { transform: rotate(360deg); } }
   .cell.diff { outline: 3px solid #f5b301; outline-offset: -1px; }
   .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); }
@@ -161,6 +163,10 @@
       </select>
     </div>
     <div id="board" class="board"></div>
+    <div class="row" id="hintRow" style="justify-content: flex-end; margin-top: 6px">
+      <button id="hintBtn" type="button" title="Selalu dihitung dengan kekuatan maksimal (depth 10), terpisah dari Kekuatan lawan">💡 Saran engine</button>
+    </div>
+    <div id="hint" style="margin-top: 6px; font-size: 14px"></div>
     <div class="legend" id="boardLegend">Kotak: a–d kiri–kanan, 1–4 atas–bawah. Kolom Try: paling kanan buat You, paling kiri buat Rival.</div>
     <div class="hands" id="hands" style="margin-top:8px"></div>
     <div id="status" style="margin-top:6px"></div>
@@ -192,9 +198,7 @@
     <div class="row">
       <button id="startBtn" type="button" class="primary">Mulai Main</button>
       <button id="rematchBtn" type="button">Main Ulang</button>
-      <button id="hintBtn" type="button" title="Selalu dihitung dengan kekuatan maksimal (depth 10), terpisah dari Kekuatan lawan">💡 Saran engine</button>
     </div>
-    <div id="hint" style="margin-top:8px; font-size:14px"></div>
     <div id="moveLog" class="movelog" style="margin-top:8px">Belum ada langkah. Biru jalan duluan.</div>
   </div>
 
@@ -362,6 +366,9 @@ function render() {
   $('setupRow').style.display = mode === 'edit' ? '' : 'none';
   $('clearBtn').style.display = mode === 'edit' ? '' : 'none';
   $('resetStageBtn').style.display = mode === 'edit' ? '' : 'none';
+  $('hintRow').style.display = mode === 'play' ? '' : 'none';
+  $('hint').style.display = mode === 'play' ? '' : 'none';
+  if (mode !== 'play') $('hint').innerHTML = '';
   turnBannerEl.style.display = mode === 'play' ? '' : 'none';
   turnSubEl.style.display = mode === 'play' ? '' : 'none';
   if (mode === 'play') {
@@ -447,8 +454,10 @@ function render() {
         const n = pos.hand[side][t];
         if (!n) continue;
         const isSel = sel && sel.kind === 'hand' && sel.type === t && side === pos.side;
+        // Hint is a drop from hand: glow the suggested hand chip.
+        const isSugg = hint && hint.isDrop && hint.piece === t && side === pos.side;
         s += '<button type="button" class="handchip ' + (side === E.YOU ? 'you' : 'rival') +
-          (side !== pos.side ? ' dim' : '') + (isSel ? ' sel' : '') +
+          (side !== pos.side ? ' dim' : '') + (isSel ? ' sel' : '') + (isSugg ? ' sugg' : '') +
           '" data-hand="' + side + ':' + t + '">' + EMOJI[t] + ' × ' + n + '</button>';
       }
       return s || '—';
@@ -681,8 +690,10 @@ function hintMove() {
     try {
       const res = E.searchRoot(pos, 10, 1000);
       if (res.best) {
-        hint = { fr: res.best.fr, fc: res.best.fc, tr: res.best.tr, tc: res.best.tc };
-        $('hint').innerHTML = 'Saran engine (terkuat): <b>' + res.bestStr + '</b> — ketuk bidak kuning, lalu kotak tujuan.';
+        hint = { fr: res.best.fr, fc: res.best.fc, tr: res.best.tr, tc: res.best.tc, isDrop: res.best.isDrop, piece: res.best.piece };
+        $('hint').innerHTML = res.best.isDrop
+          ? 'Saran engine (terkuat): <b>' + res.bestStr + '</b> — ketuk ' + EMOJI[res.best.piece] + ' di tangan, lalu kotak tujuan.'
+          : 'Saran engine (terkuat): <b>' + res.bestStr + '</b> — ketuk bidak yang menyala ungu, lalu kotak tujuan.';
       } else $('hint').textContent = 'Nggak ada langkah legal.';
     } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
     render();

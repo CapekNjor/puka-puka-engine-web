@@ -54,8 +54,12 @@ python3 -m http.server 8000
    langkahmu (+ balasan engine), **💡 Saran engine** nunjukin langkah terbaik
    tanpa memainkannya — saran ini selalu dihitung dengan kekuatan maksimal
    (depth 10), terpisah dari **Kekuatan** lawan yang kamu pilih (6/8/10).
-   Kotak asal & tujuan saran menyala dengan cincin galaksi ungu yang
-   berputar (animasi ringan, cuma 2 kotak yang beranimasi). Garis hijau
+   Kotak asal & tujuan saran menyala dengan cincin galaksi ungu neon yang
+   berputar (animasi ringan, cuma kotak yang disarankan yang beranimasi).
+   Kalau saran berupa drop dari tangan, kotak tangan yang bersangkutan ikut
+   menyala — ketuk bidak tangan itu, lalu kotak tujuan. Tombol 💡 Saran
+   ada di kanan bawah papan (bukan lagi di kartu Main) biar gampang dijangkau
+   tanpa scroll; di mode Susun Papan tombolnya disembunyikan. Garis hijau
    kolom Try sudah dihapus biar papan lebih bersih; kolom Try tetap
    dijelaskan di teks bawah papan.
    Tombol **🔄 Balik papan** di bawah papan memutar tampilan 180° (cermin)
