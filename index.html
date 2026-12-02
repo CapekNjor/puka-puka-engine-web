@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,7 +91,6 @@
   .cell.suggto::before { animation-direction: reverse; }
   .handchip.sugg { position: relative; box-shadow: 0 0 0 2px #c4b5fd, 0 0 10px #a78bfa, 0 0 24px rgba(139, 92, 246, .9); }
   @keyframes suggSpin { to { transform: rotate(360deg); } }
-  .cell.diff { outline: 3px solid #f5b301; outline-offset: -1px; }
   .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); }
   .cell .star { position: absolute; left: 4px; top: 0; font-size: 12px; color: #b45309; }
   .legend { font-size: 12px; color: var(--muted); }
@@ -131,81 +130,81 @@
 <div class="wrap">
   <div class="headrow">
     <h1>PukaEngine</h1>
-    <span><button id="soundBtn" type="button" title="Suara on / off">🔊</button>
-    <button id="themeBtn" type="button" title="Ganti mode gelap / terang">🌙 Night</button></span>
+    <span><button id="soundBtn" type="button" title="Sound on / off">🔊</button>
+    <button id="themeBtn" type="button" title="Switch dark / light mode">🌙 Night</button></span>
   </div>
-  <p class="sub">Main Puka Puka Fight (hololive Dreams) — varian Dobutsu Shogi. Jalan 100% offline, tanpa login, tanpa upload.</p>
+  <p class="sub">Play Puka Puka Fight (hololive Dreams) — a Dobutsu Shogi variant. Runs 100% offline, no login, no uploads.</p>
 
   <div class="modetoggle">
-    <button id="modePlayBtn" type="button">▶️ Main</button>
-    <button id="modeEditBtn" type="button">✏️ Susun Papan</button>
+    <button id="modePlayBtn" type="button">▶️ Play</button>
+    <button id="modeEditBtn" type="button">✏️ Set Up Board</button>
   </div>
 
   <div class="card">
     <h2>Stage Challenge</h2>
     <div class="stage-nav">
       <button id="prevStage" type="button">‹</button>
-      <select id="stageSelect" aria-label="Pilih stage"></select>
+      <select id="stageSelect" aria-label="Pick a stage"></select>
       <button id="nextStage" type="button">›</button>
     </div>
     <div id="turnBanner" class="turnbanner tb-you"></div>
     <p id="turnSub" class="turnsub"></p>
     <div class="row" id="setupRow" style="margin-top:8px">
-      <label for="sizeSelect">Ukuran papan</label>
+      <label for="sizeSelect">Board size</label>
       <select id="sizeSelect">
         <option value="3">3 × 4</option>
         <option value="4">4 × 4</option>
       </select>
-      <label for="sideSelect">Giliran</label>
+      <label for="sideSelect">Turn</label>
       <select id="sideSelect">
-        <option value="0">You (maju →)</option>
-        <option value="1">Rival (maju ←)</option>
+        <option value="0">You (moves →)</option>
+        <option value="1">Rival (moves ←)</option>
       </select>
     </div>
     <div id="board" class="board"></div>
     <div class="row" id="hintRow" style="justify-content: flex-end; margin-top: 6px">
-      <button id="hintBtn" type="button" title="Selalu dihitung dengan kekuatan maksimal (depth 10), terpisah dari Kekuatan lawan">💡 Saran engine</button>
+      <button id="hintBtn" type="button" title="Always calculated at maximum strength (depth 10), separate from the opponent Strength setting">💡 Engine hint</button>
     </div>
     <div id="hint" style="margin-top: 6px; font-size: 14px"></div>
-    <div class="legend" id="boardLegend">Kotak: a–d kiri–kanan, 1–4 atas–bawah. Kolom Try: paling kanan buat You, paling kiri buat Rival.</div>
+    <div class="legend" id="boardLegend">Squares: a–d left–right, 1–4 top–bottom. Try column: rightmost for You, leftmost for Rival.</div>
     <div class="hands" id="hands" style="margin-top:8px"></div>
     <div id="status" style="margin-top:6px"></div>
     <div class="fen" id="fen" style="margin-top:6px"></div>
     <div class="row" style="margin-top:8px">
-      <button id="undoBtn" type="button">Urungkan</button>
-      <button id="clearBtn" type="button" class="danger">Bersihkan papan</button>
-      <button id="resetStageBtn" type="button">Reset ke stage</button>
-      <button id="copyFenBtn" type="button">Salin FEN</button>
-      <button id="flipBtn" type="button" title="Balik papan 180° (tampilan cermin) — buat baca posisi pas main sebagai 2nd move / Merah">🔄 Balik papan</button>
+      <button id="undoBtn" type="button">Undo</button>
+      <button id="clearBtn" type="button" class="danger">Clear board</button>
+      <button id="resetStageBtn" type="button">Reset to stage</button>
+      <button id="copyFenBtn" type="button">Copy FEN</button>
+      <button id="flipBtn" type="button" title="Flip the board 180° (mirror view) — for reading the position when playing as 2nd move / Red">🔄 Flip board</button>
     </div>
   </div>
 
   <div class="card" id="playCard">
-    <h2>Main</h2>
+    <h2>Play</h2>
     <div class="row">
-      <label for="oppSelect">Lawan</label>
+      <label for="oppSelect">Opponent</label>
       <select id="oppSelect">
-        <option value="engine">Engine (Merah)</option>
-        <option value="human">2 Pemain (gantian di HP yang sama)</option>
+        <option value="engine">Engine (Red)</option>
+        <option value="human">2 Players (take turns on the same phone)</option>
       </select>
-      <label for="depthPlaySelect">Kekuatan</label>
+      <label for="depthPlaySelect">Strength</label>
       <select id="depthPlaySelect">
-        <option value="6">6 (cepat)</option>
-        <option value="8" selected>8 (seimbang)</option>
-        <option value="10">10 (kuat)</option>
+        <option value="6">6 (fast)</option>
+        <option value="8" selected>8 (balanced)</option>
+        <option value="10">10 (strong)</option>
       </select>
     </div>
     <div class="row">
-      <button id="startBtn" type="button" class="primary">Mulai Main</button>
-      <button id="rematchBtn" type="button">Main Ulang</button>
+      <button id="startBtn" type="button" class="primary">Start Game</button>
+      <button id="rematchBtn" type="button">Rematch</button>
     </div>
-    <div id="moveLog" class="movelog" style="margin-top:8px">Belum ada langkah. Biru jalan duluan.</div>
+    <div id="moveLog" class="movelog" style="margin-top:8px">No moves yet. Blue moves first.</div>
   </div>
 
   <div class="card" id="editorCard">
-    <h2>Editor manual — susun papan (bukan main)</h2>
+    <h2>Manual editor — set up the board (not for playing)</h2>
     <div class="palette" id="palette"></div>
-    <p class="muted">Di sini bebas taruh bidak di mana saja — ini buat nyusun posisi, bukan buat main. Pilih bidak, lalu ketuk kotak di papan. Ketuk kotak yang sama untuk mengosongkan. Menaruh Leader akan memindahkan Leader lama pihak itu (Leader tidak bisa dobel — itu bug solver lama).</p>
+    <p class="muted">Place pieces freely here — this is for setting up a position, not for playing. Pick a piece, then tap a square on the board. Tap the same square to empty it. Placing a Leader moves that side's existing Leader (a Leader can't be doubled — that was a bug in the old solver).</p>
     <div id="handEditor"></div>
   </div>
 
@@ -213,41 +212,41 @@
     <h2>🔍 Stage Detector</h2>
     <div id="detectResult" style="margin-top:8px"></div>
     <div id="detectCands" style="margin-top:8px"></div>
-    <p class="muted" style="margin-top:8px">Dicocokkan dari papan saja (tangan tidak dihitung) ke library Stage 1–50. Stage Freeplay (51–52) tidak termasuk. Sel yang beda dari kandidat terdekat ditandai kuning di papan.</p>
+    <p class="muted" style="margin-top:8px">Matched from the board only (hands don't count) against the Stage 1–50 library. Freeplay stages (51–52) are not included.</p>
   </div>
 
   <div class="card" id="solveCard">
-    <h2>Cari langkah terbaik</h2>
+    <h2>Find the best move</h2>
     <div class="row">
       <label for="depthSelect">Depth</label>
       <select id="depthSelect">
-        <option value="6">6 (cepat)</option>
-        <option value="8" selected>8 (seimbang)</option>
-        <option value="10">10 (kuat, ~1 dtk)</option>
+        <option value="6">6 (fast)</option>
+        <option value="8" selected>8 (balanced)</option>
+        <option value="10">10 (strong, ~1 sec)</option>
       </select>
       <button id="solveBtn" type="button" class="primary">Solve</button>
-      <button id="playBtn" type="button" disabled>Mainkan langkah</button>
+      <button id="playBtn" type="button" disabled>Play move</button>
     </div>
     <div id="result" class="result" style="margin-top:10px"></div>
   </div>
 
   <div class="card">
     <details>
-      <summary>Aturan main (ringkas)</summary>
+      <summary>Rules (summary)</summary>
       <table class="rules">
-        <tr><th>Bidak</th><th>Gerak (1 langkah)</th></tr>
-        <tr><td>👑 Leader</td><td>ke arah mana saja</td></tr>
+        <tr><th>Piece</th><th>Move (1 step)</th></tr>
+        <tr><td>👑 Leader</td><td>any direction</td></tr>
         <tr><td>🐋 Whale</td><td>diagonal</td></tr>
-        <tr><td>🐬 Dolphin</td><td>horizontal / vertikal</td></tr>
-        <tr><td>🐢 Turtle (Green)</td><td>maju saja</td></tr>
-        <tr><td>🐢★ Turtle (Gold)</td><td>arah mana saja kecuali diagonal mundur</td></tr>
+        <tr><td>🐬 Dolphin</td><td>horizontal / vertical</td></tr>
+        <tr><td>🐢 Turtle (Green)</td><td>forward only</td></tr>
+        <tr><td>🐢★ Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
       </table>
-      <p>Tiap giliran: gerakkan 1 bidak <b>atau</b> taruh 1 bidak hasil rekrut di kotak kosong. Bidak lawan yang ketabrak jadi milikmu; Turtle Gold yang ketangkep balik jadi Turtle Green di tangan. Turtle Green yang <b>jalan</b> ke kolom paling ujung jadi Gold — kalau langsung di-drop di situ, tetap Green.</p>
-      <p>Menang: tabrakkan Leader lawan ke air, atau <b>Try</b> — Leader kamu masuk kolom paling ujung dan lawan tidak bisa menabraknya di giliran berikut. Seri kalau posisi yang sama persis muncul 3×. Tidak ada langkah legal = kalah.</p>
-      <p><b>Cara main di sini:</b> ketuk bidakmu — titik biru muncul di semua kotak yang boleh dituju (cuma langkah legal, nggak bisa teleport). Ketuk titiknya buat jalan, atau <b>seret bidaknya</b> langsung ke kotak tujuan. Buat naruh bidak dari tangan, ketuk bidak di tanganmu, lalu ketuk kotak kosong. Biru selalu jalan duluan, merah kedua.</p>
+      <p>Each turn: move 1 piece <b>or</b> drop 1 recruited piece on an empty square. A captured enemy piece becomes yours; a captured Turtle Gold reverts to Turtle Green in hand. A Turtle Green that <b>moves</b> into the far column becomes Gold — if dropped there directly, it stays Green.</p>
+      <p>Win: push the enemy Leader into the water, or <b>Try</b> — your Leader enters the far column and the opponent can't push it on the next turn. Draw if the exact same position appears 3×. No legal moves = loss.</p>
+      <p><b>How to play here:</b> tap your piece — blue dots appear on every square it can go to (only legal moves, no teleport). Tap a dot to move, or <b>drag the piece</b> straight to the target square. To drop a piece from your hand, tap the piece in your hand, then tap an empty square. Blue always moves first, red second.</p>
     </details>
   </div>
-  <p class="muted">PukaEngine Web — port JavaScript dari engine C++ PukaEngine (negamax + alpha-beta + transposition table + quiescence). Data stage 1–50 tertanam di halaman.</p>
+  <p class="muted">PukaEngine Web — a JavaScript port of the PukaEngine C++ engine (negamax + alpha-beta + transposition table + quiescence). Stage 1–50 data is embedded in the page.</p>
 </div>
 <div id="ghost" class="ghost"></div>
 
@@ -337,16 +336,16 @@ function destsForSelection() {
 function winReason() {
   if (!lastMoveInfo) return '';
   const m = lastMoveInfo.m;
-  if (m.captured === E.LEADER) return ' — Leader lawan jatuh ke air!';
-  if (m.isTry) return ' — Try! Leader sampai kolom ujung.';
-  return ' — Lawan nggak punya langkah legal.';
+  if (m.captured === E.LEADER) return ' — the enemy Leader fell into the water!';
+  if (m.isTry) return ' — Try! The Leader reached the far column.';
+  return ' — the opponent has no legal moves.';
 }
 function turnText() {
-  if (pos.terminal === 1) return '🏆 🔵 BIRU MENANG!' + winReason();
-  if (pos.terminal === 2) return '🏆 🔴 MERAH MENANG!' + winReason();
-  if (pos.terminal === 3) return '🤝 SERI — posisi sama muncul 3×';
-  if (engineThinking) return '⏳ 🔴 Merah lagi mikir…';
-  return pos.side === E.YOU ? '🔵 GILIRAN BIRU — Kamu jalan' : '🔴 GILIRAN MERAH — Lawan jalan';
+  if (pos.terminal === 1) return '🏆 🔵 BLUE WINS!' + winReason();
+  if (pos.terminal === 2) return '🏆 🔴 RED WINS!' + winReason();
+  if (pos.terminal === 3) return '🤝 DRAW — same position appeared 3×';
+  if (engineThinking) return '⏳ 🔴 Red is thinking…';
+  return pos.side === E.YOU ? "🔵 BLUE'S TURN — your move" : "🔴 RED'S TURN — opponent's move";
 }
 function turnClass() {
   if (pos.terminal) return 'tb-end';
@@ -375,12 +374,12 @@ function render() {
     turnBannerEl.textContent = turnText();
     turnBannerEl.className = 'turnbanner ' + turnClass();
     turnSubEl.textContent = pos.terminal
-      ? 'Pencet Main Ulang buat main lagi.'
-      : 'Ketuk bidakmu, lalu ketuk titik biru — atau seret bidaknya. Biru duluan, merah kedua.';
+      ? 'Press Rematch to play again.'
+      : 'Tap your piece, then tap a blue dot — or drag the piece. Blue first, red second.';
     const logEl = $('moveLog');
     logEl.innerHTML = moveLog.length
       ? moveLog.map((s, i) => (i + 1) + '. ' + s).slice(-12).join('<br>')
-      : 'Belum ada langkah. Biru jalan duluan.';
+      : 'No moves yet. Blue moves first.';
   }
   // board
   boardEl.classList.toggle('playing', mode === 'play');
@@ -389,8 +388,8 @@ function render() {
   const dests = mode === 'play' ? destsForSelection() : [];
   const destAt = (r, c) => dests.find(m => m.tr === r && m.tc === c);
   $('boardLegend').textContent = flipped
-    ? 'Papan dibalik (cermin): a–d kanan–kiri, 1–4 bawah–atas. Kolom Try: paling kanan buat You, paling kiri buat Rival.'
-    : 'Kotak: a–d kiri–kanan, 1–4 atas–bawah. Kolom Try: paling kanan buat You, paling kiri buat Rival.';
+    ? 'Board flipped (mirror): a–d right–left, 1–4 bottom–top. Try column: rightmost for You, leftmost for Rival.'
+    : 'Squares: a–d left–right, 1–4 top–bottom. Try column: rightmost for You, leftmost for Rival.';
   // Mirror view: when flipped, display order is rotated 180° (what was
   // bottom-right shows top-left). Logical squares (dataset, coords,
   // highlights) stay the same, so taps, drags and the engine are unaffected.
@@ -434,10 +433,6 @@ function render() {
         if (!lm.isDrop && lm.fr === r && lm.fc === c) cell.classList.add('hintfrom');
         if (lm.tr === r && lm.tc === c) cell.classList.add('hintto');
       }
-      // Detector: yellow outline on cells that differ from the nearest stage.
-      if (mode === 'edit' && detect && !detect.exact && detect.cands.length) {
-        if (detect.cands[0].diffIdx.includes(r * 4 + c)) cell.classList.add('diff');
-      }
       const coord = document.createElement('span');
       coord.className = 'coord'; coord.textContent = E.sqName(r, c);
       cell.appendChild(coord);
@@ -462,8 +457,8 @@ function render() {
       }
       return s || '—';
     };
-    handsEl.innerHTML = '<div class="handrow"><span class="lbl">Tangan 🔵:</span>' + chipRow(E.YOU) + '</div>' +
-      '<div class="handrow"><span class="lbl">Tangan 🔴:</span>' + chipRow(E.RIVAL) + '</div>';
+    handsEl.innerHTML = '<div class="handrow"><span class="lbl">Hand 🔵:</span>' + chipRow(E.YOU) + '</div>' +
+      '<div class="handrow"><span class="lbl">Hand 🔴:</span>' + chipRow(E.RIVAL) + '</div>';
   } else {
     const handStr = side => {
       const parts = [];
@@ -471,30 +466,30 @@ function render() {
         for (let i = 0; i < pos.hand[side][t]; i++) parts.push(EMOJI[t]);
       return parts.join(' ') || '—';
     };
-    handsEl.innerHTML = '<b class="you">Tangan You:</b> ' + handStr(E.YOU) +
-      ' &nbsp;·&nbsp; <b class="rival">Tangan Rival:</b> ' + handStr(E.RIVAL) +
-      ' &nbsp;·&nbsp; Giliran: <b>' + (pos.side === E.YOU ? 'You' : 'Rival') + '</b>';
+    handsEl.innerHTML = '<b class="you">Your hand:</b> ' + handStr(E.YOU) +
+      ' &nbsp;·&nbsp; <b class="rival">Rival hand:</b> ' + handStr(E.RIVAL) +
+      ' &nbsp;·&nbsp; Turn: <b>' + (pos.side === E.YOU ? 'You' : 'Rival') + '</b>';
   }
   fenEl.textContent = 'FEN: ' + E.positionToFen(pos);
   // status / validation
   const [ly, lr] = countLeaders(pos);
   let msg = '';
   if (mode === 'play') {
-    if (pos.terminal === 1) msg = '<span class="ok">Biru menang.' + winReason() + '</span>';
-    else if (pos.terminal === 2) msg = '<span class="ok">Merah menang.' + winReason() + '</span>';
-    else if (pos.terminal === 3) msg = '<span class="ok">Seri — posisi yang sama muncul 3×.</span>';
+    if (pos.terminal === 1) msg = '<span class="ok">Blue wins.' + winReason() + '</span>';
+    else if (pos.terminal === 2) msg = '<span class="ok">Red wins.' + winReason() + '</span>';
+    else if (pos.terminal === 3) msg = '<span class="ok">Draw — the same position appeared 3×.</span>';
     else if (lastMoveInfo) {
       const lm = lastMoveInfo.m;
-      msg = '<span class="ok">Langkah terakhir: ' + (lastMoveInfo.side === E.YOU ? '🔵 ' : '🔴 ') + E.moveToString(lm) +
-        (lm.captured ? ' menangkap ' + NAME[lm.captured] : '') +
-        (lm.isPromotion ? ' — Turtle jadi Gold' : '') + (lm.isTry ? ' — Try!' : '') + '</span>';
-    } else msg = '<span class="ok">' + (stageNo ? stageLabelByNo(stageNo) : 'Papan manual') + ' — Biru jalan duluan.</span>';
+      msg = '<span class="ok">Last move: ' + (lastMoveInfo.side === E.YOU ? '🔵 ' : '🔴 ') + E.moveToString(lm) +
+        (lm.captured ? ' captures ' + NAME[lm.captured] : '') +
+        (lm.isPromotion ? ' — Turtle became Gold' : '') + (lm.isTry ? ' — Try!' : '') + '</span>';
+    } else msg = '<span class="ok">' + (stageNo ? stageLabelByNo(stageNo) : 'Manual board') + ' — Blue moves first.</span>';
   } else {
-    if (pos.terminal === 1) msg = '<span class="ok">You menang.</span>';
-    else if (pos.terminal === 2) msg = '<span class="ok">Rival menang.</span>';
-    else if ((gameHistory[E.posKey(pos)] || 0) >= 3) msg = '<span class="ok">Seri — posisi yang sama muncul 3×.</span>';
-    else if (!leadersValid()) msg = '<span class="warn">Leader harus tepat 1 per pihak — sekarang You: ' + ly + ', Rival: ' + lr + '. Solve diblokir.</span>';
-    else msg = '<span class="ok">Papan valid — Leader You: 1, Rival: 1.' + (stageNo ? ' ' + stageLabelByNo(stageNo) + '.' : ' Mode manual.') + '</span>';
+    if (pos.terminal === 1) msg = '<span class="ok">You win.</span>';
+    else if (pos.terminal === 2) msg = '<span class="ok">Rival wins.</span>';
+    else if ((gameHistory[E.posKey(pos)] || 0) >= 3) msg = '<span class="ok">Draw — the same position appeared 3×.</span>';
+    else if (!leadersValid()) msg = '<span class="warn">Exactly 1 Leader per side is required — now You: ' + ly + ', Rival: ' + lr + '. Solve is blocked.</span>';
+    else msg = '<span class="ok">Board valid — Leaders: You 1, Rival 1.' + (stageNo ? ' ' + stageLabelByNo(stageNo) + '.' : ' Manual mode.') + '</span>';
   }
   statusEl.innerHTML = msg;
   $('solveBtn').disabled = !leadersValid() || !!pos.terminal;
@@ -509,16 +504,16 @@ function renderDetector() {
   if (mode !== 'edit' || !detect) { resEl.innerHTML = ''; candEl.innerHTML = ''; return; }
   if (detect.exact) {
     const st = E.STAGES[detect.exact - 1];
-    resEl.innerHTML = '<span class="ok">🎉 Papan ini cocok persis dengan <b>Stage ' + detect.exact +
+    resEl.innerHTML = '<span class="ok">🎉 This board exactly matches <b>Stage ' + detect.exact +
       '</b> (' + st.rows + '×4).</span>';
-    candEl.innerHTML = '<div class="row"><button type="button" class="primary" id="detectPlayBtn">▶️ Mainkan Stage ' +
+    candEl.innerHTML = '<div class="row"><button type="button" class="primary" id="detectPlayBtn">▶️ Play Stage ' +
       detect.exact + '</button></div>';
     $('detectPlayBtn').addEventListener('click', () => setMode('play'));
   } else {
-    resEl.innerHTML = '<span class="warn">Belum cocok persis — kandidat terdekat:</span>';
+    resEl.innerHTML = '<span class="warn">Not an exact match yet — closest candidates:</span>';
     candEl.innerHTML = detect.cands.map(x =>
-      '<div class="row"><b>Stage ' + x.n + '</b><span class="muted">beda ' + x.diff +
-      ' sel</span><button type="button" data-load-stage="' + x.n + '">Pakai Stage ' + x.n + '</button></div>'
+      '<div class="row"><b>Stage ' + x.n + '</b><span class="muted">' + x.diff +
+      ' cells differ</span><button type="button" data-load-stage="' + x.n + '">Use Stage ' + x.n + '</button></div>'
     ).join('');
     candEl.querySelectorAll('[data-load-stage]').forEach(b =>
       b.addEventListener('click', () => loadStage(+b.dataset.loadStage)));
@@ -533,7 +528,7 @@ function renderHandEditor() {
     row.className = 'handrow';
     const lbl = document.createElement('span');
     lbl.className = 'lbl';
-    lbl.textContent = side === E.YOU ? 'Tangan You:' : 'Tangan Rival:';
+    lbl.textContent = side === E.YOU ? 'Your hand:' : 'Rival hand:';
     row.appendChild(lbl);
     for (let t = E.WHALE; t <= E.TURTLE; t++) {
       const minus = document.createElement('button');
@@ -567,7 +562,7 @@ function renderPalette() {
       mk(EMOJI[t] + ' ' + NAME[t], side === E.YOU ? 'you' : 'rival', { side, type: t });
     }
   }
-  mk('🧽 Hapus', '', { eraser: true });
+  mk('🧽 Erase', '', { eraser: true });
 }
 
 // --- Simple SFX (Web Audio, synthesized, no files) ---
@@ -614,7 +609,7 @@ function initSound() {
 // Mirror view: only the display flips (180°); the position, rules and
 // engine keep the same logical squares, so nothing else changes.
 function applyFlip() {
-  $('flipBtn').textContent = flipped ? '🔄 Papan dibalik' : '🔄 Balik papan';
+  $('flipBtn').textContent = flipped ? '🔄 Board flipped' : '🔄 Flip board';
   try { localStorage.setItem('puka-flip', flipped ? '1' : '0'); } catch (e) {}
 }
 function initFlip() {
@@ -631,7 +626,7 @@ function resetPlayState() {
 }
 function startGame() {
   if (stageNo) pos = E.stageToPosition(E.STAGES[stageNo - 1]);
-  pos.side = E.YOU; // Biru selalu jalan duluan
+  pos.side = E.YOU; // Blue always moves first
   pos.terminal = 0;
   resetPlayState();
   render();
@@ -683,18 +678,18 @@ function playUndo() {
 function hintMove() {
   if (pos.terminal || engineThinking) return;
   // Hint always uses the strongest search (depth 10), independent of the
-  // opponent strength ("Kekuatan") setting, which only sets the engine's
+  // opponent strength ("Strength") setting, which only sets the engine's
   // own replies.
-  $('hint').textContent = 'Mikir…';
+  $('hint').textContent = 'Thinking…';
   setTimeout(() => {
     try {
       const res = E.searchRoot(pos, 10, 1000);
       if (res.best) {
         hint = { fr: res.best.fr, fc: res.best.fc, tr: res.best.tr, tc: res.best.tc, isDrop: res.best.isDrop, piece: res.best.piece };
         $('hint').innerHTML = res.best.isDrop
-          ? 'Saran engine (terkuat): <b>' + res.bestStr + '</b> — ketuk ' + EMOJI[res.best.piece] + ' di tangan, lalu kotak tujuan.'
-          : 'Saran engine (terkuat): <b>' + res.bestStr + '</b> — ketuk bidak yang menyala ungu, lalu kotak tujuan.';
-      } else $('hint').textContent = 'Nggak ada langkah legal.';
+          ? 'Engine hint (strongest): <b>' + res.bestStr + '</b> — tap ' + EMOJI[res.best.piece] + ' in your hand, then the target square.'
+          : 'Engine hint (strongest): <b>' + res.bestStr + '</b> — tap the glowing purple piece, then the target square.';
+      } else $('hint').textContent = 'No legal moves.';
     } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
     render();
   }, 30);
@@ -838,7 +833,7 @@ function loadStage(n) {
 
 function setMode(m) {
   if (m === 'play' && !leadersValid()) {
-    statusEl.innerHTML = '<span class="warn">Nggak bisa main — Leader harus tepat 1 per pihak. Susun dulu di mode ✏️ Susun Papan.</span>';
+    statusEl.innerHTML = '<span class="warn">Can\'t play — each side needs exactly 1 Leader. Set up the board in ✏️ Set Up Board mode first.</span>';
     return;
   }
   mode = m;
@@ -849,7 +844,7 @@ function setMode(m) {
 function solve() {
   if (!leadersValid() || pos.terminal) return;
   const depth = parseInt($('depthSelect').value, 10);
-  resultEl.innerHTML = '<span class="muted">Berpikir…</span>';
+  resultEl.innerHTML = '<span class="muted">Thinking…</span>';
   $('solveBtn').disabled = true;
   setTimeout(() => {
     try {
@@ -858,15 +853,15 @@ function solve() {
       const m = res.best;
       let desc = '';
       if (m) {
-        desc = NAME[m.piece] + ' ' + (m.isDrop ? 'di-drop di ' + E.sqName(m.tr, m.tc)
+        desc = NAME[m.piece] + ' ' + (m.isDrop ? 'dropped on ' + E.sqName(m.tr, m.tc)
           : E.sqName(m.fr, m.fc) + ' → ' + E.sqName(m.tr, m.tc)) +
-          (m.captured ? ' — menangkap ' + NAME[m.captured] : '') +
-          (m.isPromotion ? ' — Turtle jadi Gold' : '') +
+          (m.captured ? ' — captures ' + NAME[m.captured] : '') +
+          (m.isPromotion ? ' — Turtle became Gold' : '') +
           (m.isTry ? ' — Try!' : '');
       }
       let html = '<div>Best move: <span class="best">' + res.bestStr + '</span></div>' +
         '<div>' + desc + '</div>' +
-        '<div>Skor: <b>' + (res.mate ? 'mate in ' + res.mateIn : res.score) + '</b>' +
+        '<div>Score: <b>' + (res.mate ? 'mate in ' + res.mateIn : res.score) + '</b>' +
         ' · depth ' + res.depth + ' · ' + res.nodes + ' nodes · ' + res.timeMs + ' ms</div>';
       if (res.pvStr) html += '<div>PV: <span class="mono">' + res.pvStr + '</span></div>';
       resultEl.innerHTML = html;
@@ -881,7 +876,7 @@ function solve() {
 function playBest() {
   if (!lastResult || !lastResult.best) return;
   const m = E.parseMoveString(pos, lastResult.bestStr);
-  if (!m) { resultEl.innerHTML = '<span class="warn">Langkah tidak legal lagi.</span>'; return; }
+  if (!m) { resultEl.innerHTML = '<span class="warn">That move is no longer legal.</span>'; return; }
   pushHistory();
   pos = E.applyMove(pos, m);
   const key = E.posKey(pos);

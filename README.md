@@ -1,167 +1,175 @@
-# PukaEngine Web — Engine + Stage Detector (gabungan)
+# PukaEngine Web — Engine + Stage Detector (merged)
 
-Web app buat **Puka Puka Fight (hololive Dreams)** — varian Dobutsu Shogi.
-Main langsung (biru duluan, lawan engine atau 2 pemain), pilih stage
-challenge 1–50, Freeplay 3×4 / 4×4, atau susun papan sendiri, lalu klik
-**Solve** dan engine akan memberi langkah terbaik beserta skor, mate, dan
-PV-nya. Tampilan default-nya **tema gelap dengan aksen ungu** (judul
-gradasi ungu, tombol utama ungu, kartu gelap) — tombol ☀️ Day di kanan
-atas buat ganti ke tema terang, pilihan tersimpan di browser.
+A web app for **Puka Puka Fight (hololive Dreams)** — a Dobutsu Shogi
+variant. Play directly (blue first, against the engine or 2 players),
+pick challenge stages 1–50, Freeplay 3×4 / 4×4, or set up your own board,
+then click **Solve** and the engine gives you the best move with its score,
+mate, and PV. The default look is a **dark theme with a purple accent**
+(purple gradient title, purple primary buttons, dark cards) — the ☀️ Day
+button at the top right switches to the light theme, and the choice is
+saved in the browser.
 
-**Stage Detector sudah digabung di sini** — di mode ✏️ Susun Papan, di
-sebelah editor ada panel 🔍 Stage Detector yang langsung mencocokkan
-papanmu ke library Stage 1–50: kalau cocok persis, dikasih tahu itu
-Stage berapa (plus tombol ▶️ Mainkan); kalau belum, 3 kandidat terdekat
-ditampilkan, sel yang beda ditandai kuning di papan, dan tombol
-**Pakai Stage N** menyalin papan kandidat ke editor. Detector lama
-(`puka-puka-stage-detector`) tetap ada sebagai web terpisah, tapi versi
-gabungan di sini yang jadi utama.
+**Stage Detector is merged in here** — in ✏️ Set Up Board mode, next to
+the editor there is a 🔍 Stage Detector panel that live-matches your
+board against the Stage 1–50 library: on an exact match it tells you
+which stage it is (plus a ▶️ Play button); otherwise it shows the 3
+closest candidates and a **Use Stage N** button copies a candidate's
+board into the editor. The old detector (`puka-puka-stage-detector`)
+still exists as a separate web app, but this merged version is the main
+one.
 
-Live di GitHub Pages: **https://CapekNjor.github.io/puka-puka-engine-web/**
+Live on GitHub Pages: **https://CapekNjor.github.io/puka-puka-engine-web/**
 
-## File
+## Files
 
-| File | Isi |
+| File | Contents |
 |---|---|
-| `index.html` | Satu halaman web app (UI + editor + solver). Tanpa dependensi eksternal. |
-| `engine.js` | Engine-nya (port JavaScript dari `puka_engine.cpp`) + data stage 1–50 tertanam + `detectStage()` (Stage Detector). |
-| `README.md` | File ini. |
+| `index.html` | A single-page web app (UI + editor + solver). No external dependencies. |
+| `engine.js` | The engine (JavaScript port of `puka_engine.cpp`) + embedded stage 1–50 data + `detectStage()` (Stage Detector). |
+| `README.md` | This file. |
 
-Tidak ada build step, tidak ada login, tidak ada upload, tidak ada OCR.
-Buka `index.html` langsung di browser, atau jalankan server lokal:
+No build step, no login, no upload, no OCR.
+Open `index.html` directly in a browser, or run a local server:
 
 ```sh
 python3 -m http.server 8000
-# buka http://localhost:8000/
+# open http://localhost:8000/
 ```
 
-## Cara pakai
+## How to use
 
-1. **Stage:** pilih Stage 1–50 dari dropdown (atau tombol ‹ ›). Papan dan
-   tangan kedua pihak langsung tampil. Stage 18–20, 33–35, 48–50 papannya
-   4×4, sisanya 3×4. Di ujung daftar ada **Freeplay 3×4** dan **Freeplay 4×4**
-   — posisi awal standar Free Play (dari holodori.best/tools/puka), tanpa
-   bidak di tangan, biru jalan duluan.
-2. **Main (mode ▶️ Main, default):** banner giliran di atas papan selalu
-   jelas — **🔵 Biru jalan duluan, 🔴 Merah kedua**. Ketuk bidakmu: titik
-   biru muncul di semua kotak yang boleh dituju — cuma langkah legal sesuai
-   gerakan bidak, **nggak bisa teleport**. Ketuk titiknya buat jalan, atau
-   **seret bidaknya** langsung ke kotak tujuan (kalau dijatuhkan di kotak
-   ilegal, bidak balik ke tempat semula). Buat naruh bidak dari tangan,
-   ketuk bidak di tanganmu lalu ketuk kotak kosong. Lawan bisa Engine
-   (Merah otomatis dijawab engine) atau 2 Pemain (gantian di HP yang sama).
-   Menang/kalah/seri tampil di banner; tombol **Urungkan** membatalkan
-   langkahmu (+ balasan engine), **💡 Saran engine** nunjukin langkah terbaik
-   tanpa memainkannya — saran ini selalu dihitung dengan kekuatan maksimal
-   (depth 10), terpisah dari **Kekuatan** lawan yang kamu pilih (6/8/10).
-   Kotak asal & tujuan saran menyala dengan cincin galaksi ungu neon yang
-   berputar (animasi ringan, cuma kotak yang disarankan yang beranimasi).
-   Kalau saran berupa drop dari tangan, kotak tangan yang bersangkutan ikut
-   menyala — ketuk bidak tangan itu, lalu kotak tujuan. Tombol 💡 Saran
-   ada di kanan bawah papan (bukan lagi di kartu Main) biar gampang dijangkau
-   tanpa scroll; di mode Susun Papan tombolnya disembunyikan. Garis hijau
-   kolom Try sudah dihapus biar papan lebih bersih; kolom Try tetap
-   dijelaskan di teks bawah papan.
-   Tombol **🔄 Balik papan** di bawah papan memutar tampilan 180° (cermin)
-   — buat baca posisi dari sudut pandang 2nd move / Merah, misal pas
-   habis main online sebagai Merah. Cuma tampilannya yang dibalik; posisi,
-   aturan, dan engine tetap sama, dan pilihan tersimpan di browser.
-   Ada SFX simpel (ketuk keras pas jalan, lebih berat
-   kalau menangkap, dan nada menang/seri) — dibuat langsung pakai Web Audio,
-   tanpa file suara, tanpa download. Tombol 🔊 di kanan atas buat mute,
-   pilihan tersimpan di browser. Kotak asal & tujuan langkah terakhir
-   ditandai kuning/oranye biar gampang dilihat.
-3. **Editor manual (mode ✏️ Susun Papan):** pilih bidak dari palet (biru = You, merah = Rival,
-   🧽 = hapus), lalu ketuk kotak di papan. Ketuk kotak yang sama untuk
-   mengosongkan. Menaruh Leader akan memindahkan Leader lama pihak itu —
-   Leader tidak bisa dobel. Ukuran papan bisa diganti 3×4 / 4×4, dan tangan
-   (Whale/Dolphin/Turtle) bisa diatur dengan tombol +/−. Mode ini buat
-   nyusun posisi — di sini bebas taruh bidak, bukan buat main.
-   Di sebelah editor ada **🔍 Stage Detector**: tiap perubahan papan
-   langsung dicocokkan ke Stage 1–50 (papan saja, tangan tidak dihitung).
-   Cocok persis → "Stage N" + tombol ▶️ Mainkan; belum cocok → 3 kandidat
-   terdekat dengan sel yang beda ditandai kuning, tombol **Pakai Stage N**
-   menyalin papan kandidat ke editor. Freeplay 51–52 bukan stage challenge,
-   jadi tidak masuk library detector.
-4. **Solve (mode ✏️ Susun Papan):** pilih depth (6/8/10), klik **Solve**. Hasilnya: bestmove
-   (mis. `a2b3`, `T@c2` untuk drop, `c1d1+` kalau Turtle promosi jadi Gold),
-   skor, mate-in-N kalau ada, dan PV. Klik **Mainkan langkah** untuk
-   menjalankan bestmove itu di papan.
-5. Solve diblokir kalau Leader bukan tepat 1 per pihak — penghitungnya
-   tampil di bawah papan.
+1. **Stage:** pick Stage 1–50 from the dropdown (or the ‹ › buttons). The
+   board and both sides' hands show up immediately. Stages 18–20, 33–35,
+   48–50 have 4×4 boards, the rest are 3×4. At the end of the list there
+   are **Freeplay 3×4** and **Freeplay 4×4** — the standard Free Play
+   starting positions (from holodori.best/tools/puka), no pieces in hand,
+   blue moves first.
+2. **Play (▶️ Play mode, default):** the turn banner above the board is
+   always clear — **🔵 Blue moves first, 🔴 Red second**. Tap your piece:
+   blue dots appear on every square it can go to — only legal moves for
+   that piece, **no teleport**. Tap a dot to move, or **drag the piece**
+   straight to the target square (dropping it on an illegal square snaps
+   it back). To drop a piece from your hand, tap the piece in your hand
+   then tap an empty square. The opponent can be the Engine (Red is
+   answered automatically) or 2 Players (take turns on the same phone).
+   Win/loss/draw shows in the banner; **Undo** takes back your move (+
+   the engine's reply), **💡 Engine hint** shows the best move without
+   playing it — the hint is always calculated at maximum strength
+   (depth 10), separate from the opponent **Strength** you picked (6/8/10).
+   The hint's origin & target squares glow with a rotating neon purple
+   galaxy ring (light animation, only the hinted squares animate).
+   If the hint is a drop from hand, the matching hand chip glows too —
+   tap that hand piece, then the target square. The 💡 Hint button sits
+   at the bottom right of the board (no longer in the Play card) so it is
+   easy to reach without scrolling; it is hidden in Set Up Board mode.
+   The green Try-column lines were removed to keep the board clean; the
+   Try column is still explained in the text under the board.
+   The **🔄 Flip board** button under the board rotates the display 180°
+   (mirror) — for reading the position from the 2nd move / Red side,
+   e.g. after playing online as Red. Only the display flips; the
+   position, rules, and engine stay the same, and the choice is saved in
+   the browser. There are simple SFX (a hard tap on a move, heavier on a
+   capture, and win/draw tones) — made directly with Web Audio, no sound
+   files, no downloads. The 🔊 button at the top right mutes, and the
+   choice is saved in the browser. The last move's origin & target
+   squares are marked yellow/orange so they are easy to spot.
+3. **Manual editor (✏️ Set Up Board mode):** pick a piece from the
+   palette (blue = You, red = Rival, 🧽 = erase), then tap a square on the
+   board. Tap the same square to empty it. Placing a Leader moves that
+   side's existing Leader — a Leader can't be doubled. Board size can be
+   switched 3×4 / 4×4, and hands (Whale/Dolphin/Turtle) can be adjusted
+   with the +/− buttons. This mode is for setting up a position — pieces
+   can be placed freely here, it's not for playing.
+   Next to the editor is the **🔍 Stage Detector**: every board change is
+   matched live against Stages 1–50 (board only, hands don't count).
+   Exact match → "Stage N" + ▶️ Play button; no match → the 3 closest
+   candidates, and the **Use Stage N** button copies a candidate's board
+   into the editor. Freeplay 51–52 are not challenge stages, so they are
+   not in the detector library.
+4. **Solve (✏️ Set Up Board mode):** pick a depth (6/8/10), click
+   **Solve**. The result: bestmove (e.g. `a2b3`, `T@c2` for a drop,
+   `c1d1+` when a Turtle promotes to Gold), score, mate-in-N if there is
+   one, and PV. Click **Play move** to play the bestmove on the board.
+5. Solve is blocked unless each side has exactly 1 Leader — the counter
+   shows under the board.
 
-## Aturan (sama persis dengan engine C++)
+## Rules (exactly the same as the C++ engine)
 
-Papan 4 kolom × 3 atau 4 baris. You maju ke kanan, Rival maju ke kiri.
+Board is 4 columns × 3 or 4 rows. You move right, Rival moves left.
 
-| Bidak | Gerak (1 langkah) |
+| Piece | Move (1 step) |
 |---|---|
-| Leader | ke arah mana saja |
+| Leader | any direction |
 | Whale | diagonal |
-| Dolphin | horizontal / vertikal |
-| Turtle (Green) | maju saja |
-| Turtle (Gold) | arah mana saja kecuali diagonal mundur |
+| Dolphin | horizontal / vertical |
+| Turtle (Green) | forward only |
+| Turtle (Gold) | any direction except backward diagonals |
 
-- Tiap giliran: gerakkan 1 bidak **atau** taruh 1 bidak hasil rekrut di
-  kotak kosong.
-- Bidak lawan yang ketabrak jadi milikmu dan bisa di-drop lagi. Turtle Gold
-  yang ketangkep balik jadi Turtle Green di tangan.
-- Turtle Green yang **jalan** ke kolom paling ujung jadi Gold. Kalau
-  langsung di-drop di kolom itu, tetap Green.
-- Menang: tabrakkan Leader lawan ke air, atau **Try** — Leader kamu masuk
-  kolom paling ujung dan lawan tidak bisa menabraknya di giliran berikut.
-- Seri kalau posisi yang sama persis muncul 3× (dilacak saat memainkan
-  langkah di halaman ini). Tidak ada langkah legal = kalah.
+- Each turn: move 1 piece **or** drop 1 recruited piece on an empty
+  square.
+- A captured enemy piece becomes yours and can be dropped again. A
+  captured Turtle Gold reverts to Turtle Green in hand.
+- A Turtle Green that **moves** into the far column becomes Gold. If
+  dropped directly into that column, it stays Green.
+- Win: push the enemy Leader into the water, or **Try** — your Leader
+  enters the far column and the opponent can't push it on the next turn.
+- Draw if the exact same position appears 3× (tracked while playing
+  moves on this page). No legal moves = loss.
 
-## Cara kerja engine
+## How the engine works
 
-Port JavaScript dari `puka_engine.cpp`: negamax + alpha-beta +
-transposition table (Map, maks 32.768 entri) + move ordering (TT move,
-tangkapan, Try, promosi dulu) + quiescence search (tangkapan + Try +
-promosi). Evaluasi: Whale 320, Dolphin 300, Turtle 120, Turtle Gold 380,
-bonus maju, bonus ancaman Try Leader, dan penalti −800 kalau Leader sedang
-terancam ditangkap. Search memakai iterative deepening dengan batas waktu
-~1 detik per Solve.
+A JavaScript port of `puka_engine.cpp`: negamax + alpha-beta +
+transposition table (Map, max 32,768 entries) + move ordering (TT move,
+captures, Try, promotions first) + quiescence search (captures + Try +
+promotions). Evaluation: Whale 320, Dolphin 300, Turtle 120, Turtle Gold
+380, advance bonus, Leader Try-threat bonus, and a −800 penalty when the
+Leader is under threat of capture. Search uses iterative deepening with a
+~1 second time cap per Solve.
 
-## Hasil tes
+## Test results
 
-Dites dengan Node sebelum dipublish (skrip tes ada di `workspace/puka-engine/`:
-`test_web_perft.js`, `test_web_solve50.js`, `validate_web_solve50.py`,
-`test_web_ui_smoke.js`):
+Tested with Node before publishing (test scripts are in
+`workspace/puka-engine/`: `test_web_perft.js`, `test_web_solve50.js`,
+`validate_web_solve50.py`, `test_web_ui_smoke.js`):
 
-- **Perft cocok persis** dengan move-gen Python independen untuk stage
-  1, 2, 5, 12, 18, 33, 50, depth 1–3 — mis. stage 1: 4/20/106,
+- **Perft matches exactly** with an independent Python move-gen for
+  stages 1, 2, 5, 12, 18, 33, 50, depths 1–3 — e.g. stage 1: 4/20/106,
   stage 50: 27/383/6790.
-- **Solve 52/52 stage legal** (depth 8, batas 1 dtk): semua bestmove legal
-  menurut validator Python, **15 stage ketemu forced mate**, tanpa crash.
-  (Engine C++ pada depth 9 menemukan 19 mate — versi JS sedikit lebih
-  dangkal karena JavaScript lebih lambat dari C++ pada batas waktu yang sama.)
-- **Freeplay 51/52 perft cocok** dengan move-gen Python independen
-  (depth 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 37/37 lolos**: load stage, solve, mainkan langkah, undo,
-  cegah Leader dobel, ganti ukuran papan, blokir Solve saat papan
-  tidak valid, plus banner giliran biru di mode Main, toggle night mode,
-  52 opsi stage (termasuk Freeplay 3×4 & 4×4), toggle suara, dan panel
-  Stage Detector (ketemu persis Stage 1; kandidat terdekat setelah
-  Leader dipindah).
-- **Detector test lolos** (`test_detector.js`): 50/50 stage challenge
-  terdeteksi persis; 1 sel diubah → kandidat terdekat benar dengan diff 1;
-  tangan tidak memengaruhi hasil; Freeplay 51–52 dan papan kosong tidak
-  cocok persis.
-- **Play test 25+ lolos** (`test_web_play.js`): teleport ditolak, giliran
-  berganti tiap langkah, drop (termasuk Turtle di kolom ujung tetap Green),
-  dan game acak dari stage 1, 2, 5, 19, 33, 50 berakhir bersih.
-- `index.html` dan `engine.js` tidak memuat URL eksternal apa pun
-  (tidak ada CDN, font, atau fetch) — halaman jalan 100% offline.
+- **Solve 52/52 stages legal** (depth 8, 1 sec cap): every bestmove is
+  legal according to the Python validator, **15 stages found a forced
+  mate**, no crashes. (The C++ engine at depth 9 found 19 mates — the JS
+  version is slightly shallower because JavaScript is slower than C++ in
+  the same time cap.)
+- **Freeplay 51/52 perft matches** with an independent Python move-gen
+  (depths 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
+- **UI smoke test 54/54 passing**: stage load, solve, play a move, undo,
+  Leader-doubling prevention, board size change, Solve blocked on an
+  invalid board, plus the blue turn banner in Play mode, night mode
+  toggle, 52 stage options (including Freeplay 3×4 & 4×4), sound toggle,
+  and the Stage Detector panel (exact match on Stage 1; closest candidate
+  after moving the Leader), board mirror on/off, no Try-column lines, the
+  hint glow (including a drop hint glowing the hand chip — Stage 4,
+  `D@d1`), and the hint button sitting under the board in Play mode only.
+- **Detector tests passing** (`test_detector.js`): 50/50 challenge
+  stages detected exactly; 1 changed cell → correct closest candidate
+  with diff 1; hands don't affect the result; Freeplay 51–52 and an empty
+  board don't match exactly.
+- **Play tests 25+ passing** (`test_web_play.js`): teleport rejected,
+  turn flips every move, drops (including a Turtle in the far column
+  staying Green), and random games from stages 1, 2, 5, 19, 33, 50 ending
+  cleanly.
+- `index.html` and `engine.js` load no external URLs at all
+  (no CDN, fonts, or fetch) — the page runs 100% offline.
 
-## Asumsi
+## Assumptions
 
-- Stage di library diasumsikan **giliran You** (sesuai screenshot
-  "Your turn" di game). Di editor manual, giliran bisa diganti ke Rival.
-- Try di papan 4×4 diasumsikan tetap kolom paling ujung, sama seperti 3×4.
-- Data stage berasal dari `workspace/puka-puka-stages/stages.json`
-  (board + tangan). Catatan: kolom `fingerprint` di file itu punya typo
-  di baris yang kosong semua (tanda `-` berlebih) pada 17 stage — data
-  **board**-nya sendiri sudah dicek benar (4 kolom per baris, 1 Leader per
-  pihak), dan data yang tertanam di `engine.js` diambil dari board,
-  bukan dari fingerprint.
+- Stages in the library are assumed to be **You to move** (matching the
+  in-game "Your turn" screenshots). In the manual editor, the turn can be
+  switched to Rival.
+- Try on a 4×4 board is assumed to be the far column, same as 3×4.
+- Stage data comes from `workspace/puka-puka-stages/stages.json`
+  (board + hands). Note: the `fingerprint` column in that file has a typo
+  on all-empty rows (extra `-` marks) on 17 stages — the **board** data
+  itself was checked correct (4 columns per row, 1 Leader per side), and
+  the data embedded in `engine.js` comes from the board, not from the
+  fingerprint.
