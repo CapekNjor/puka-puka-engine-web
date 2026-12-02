@@ -6,8 +6,9 @@ pick challenge stages 1–50, Freeplay 3×4 / 4×4, or set up your own board,
 then click **Solve** and the engine gives you the best move with its score,
 mate, and PV. The look is deliberately simple: a **dark theme with one
 muted purple accent**, plain text buttons, no emoji anywhere — pieces
-are shown as plain letters (L Leader, W Whale, D Dolphin, T Turtle,
-Gold Turtle on a muted gold tint). The Light button at the top right
+are minimalist one-colour SVG icons (crown = Leader, whale = Whale,
+dolphin = Dolphin, turtle = Turtle; Gold Turtle is the same turtle icon
+on a muted gold tint), tinted in each side's muted ink. The Light button at the top right
 switches to the light theme, and the choice is saved in the browser.
 Blue (You) and red (Rival) appear only as low-saturation tints of the
 same palette, so nothing clashes.
@@ -90,7 +91,7 @@ python3 -m http.server 8000
 3. **Manual editor (Set Up Board mode):** the editor sits directly
    under the board (no scrolling to reach it). Its palette is
    symmetrical and easy to remember: top row Your pieces
-   (L Leader, W Whale, D Dolphin, T Turtle), bottom row Rival pieces, and an
+   (crown Leader, whale Whale, dolphin Dolphin, turtle Turtle), bottom row Rival pieces, and an
    erase row below split in two equal halves — Erase clears one
    square, Erase all clears the whole board and both hands
    (Undo brings it back, same as Clear board). Pick a piece, then tap a square on the
@@ -176,7 +177,7 @@ Tested with Node before publishing (test scripts are in
   the symmetrical setup palette (4 You / 4 Rival / Erase + Erase all
   in equal halves, Erase all clearing the board and Undo restoring it),
   the Flip button's soft blue-normal / red-flipped tint, and the
-  no-emoji simple UI (pieces as L/W/D/T letters).
+  no-emoji simple UI (pieces as minimalist SVG icons, not letters).
 - **Detector tests passing** (`test_detector.js`): 50/50 challenge
   stages detected exactly; 1 changed cell → correct closest candidate
   with diff 1; hands don't affect the result; Freeplay 51–52 and an empty
