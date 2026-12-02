@@ -272,16 +272,18 @@ function stageLabel(st) { return st.name || ('Stage ' + st.n); }
 function stageLabelByNo(n) { const st = E.STAGES[n - 1]; return st ? stageLabel(st) : ('Stage ' + n); }
 
 // Dark theme is the default (saved choice wins, otherwise dark).
+// Key is 'puka-theme2': the old 'puka-theme' key may hold 'light' saved
+// by the previous version, which would hide the new dark default.
 let currentTheme = 'dark';
 function applyTheme(t) {
   currentTheme = t;
   if (document.documentElement) document.documentElement.dataset.theme = t;
   $('themeBtn').textContent = t === 'dark' ? '☀️ Day' : '🌙 Night';
-  try { localStorage.setItem('puka-theme', t); } catch (e) {}
+  try { localStorage.setItem('puka-theme2', t); } catch (e) {}
 }
 function initTheme() {
   let t = null;
-  try { t = localStorage.getItem('puka-theme'); } catch (e) {}
+  try { t = localStorage.getItem('puka-theme2'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = 'dark';
   applyTheme(t);
 }
