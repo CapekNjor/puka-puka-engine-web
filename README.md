@@ -42,10 +42,11 @@ python3 -m http.server 8000
    (Merah otomatis dijawab engine) atau 2 Pemain (gantian di HP yang sama).
    Menang/kalah/seri tampil di banner; tombol **Urungkan** membatalkan
    langkahmu (+ balasan engine), **💡 Saran engine** nunjukin langkah terbaik
-   tanpa memainkannya. Ada SFX simpel (suara ketuk pas jalan, beda kalau
-   menangkap, dan nada menang/seri) — dibuat langsung pakai Web Audio,
+   tanpa memainkannya. Ada SFX simpel (ketuk keras pas jalan, lebih berat
+   kalau menangkap, dan nada menang/seri) — dibuat langsung pakai Web Audio,
    tanpa file suara, tanpa download. Tombol 🔊 di kanan atas buat mute,
-   pilihan tersimpan di browser.
+   pilihan tersimpan di browser. Kotak asal & tujuan langkah terakhir
+   ditandai kuning/oranye biar gampang dilihat.
 3. **Editor manual (mode ✏️ Susun Papan):** pilih bidak dari palet (biru = You, merah = Rival,
    🧽 = hapus), lalu ketuk kotak di papan. Ketuk kotak yang sama untuk
    mengosongkan. Menaruh Leader akan memindahkan Leader lama pihak itu —

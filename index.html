@@ -378,6 +378,11 @@ function render() {
       if (hint) {
         if (hint.fr === r && hint.fc === c) cell.classList.add('hintfrom');
         if (hint.tr === r && hint.tc === c) cell.classList.add('hintto');
+      } else if (mode === 'play' && lastMoveInfo) {
+        // Highlight the last move so it is easy to spot.
+        const lm = lastMoveInfo.m;
+        if (!lm.isDrop && lm.fr === r && lm.fc === c) cell.classList.add('hintfrom');
+        if (lm.tr === r && lm.tc === c) cell.classList.add('hintto');
       }
       const coord = document.createElement('span');
       coord.className = 'coord'; coord.textContent = E.sqName(r, c);
@@ -510,12 +515,12 @@ function tone(ctx, freq, dur, type, vol, delay) {
   o.connect(g); g.connect(ctx.destination);
   o.start(t0); o.stop(t0 + dur + 0.02);
 }
-function sfxMove() { const c = ac(); if (!c) return; tone(c, 240, 0.08, 'triangle', 0.18); tone(c, 120, 0.1, 'sine', 0.12); }
-function sfxCapture() { const c = ac(); if (!c) return; tone(c, 140, 0.12, 'sine', 0.25); tone(c, 90, 0.15, 'triangle', 0.15); }
-function sfxSelect() { const c = ac(); if (!c) return; tone(c, 600, 0.03, 'sine', 0.05); }
-function sfxIllegal() { const c = ac(); if (!c) return; tone(c, 140, 0.07, 'square', 0.04); }
-function sfxWin() { const c = ac(); if (!c) return; [523, 659, 784].forEach((f, i) => tone(c, f, 0.14, 'sine', 0.14, i * 0.09)); }
-function sfxDraw() { const c = ac(); if (!c) return; tone(c, 440, 0.16, 'sine', 0.12); }
+function sfxMove() { const c = ac(); if (!c) return; tone(c, 900, 0.02, 'square', 0.08); tone(c, 240, 0.1, 'triangle', 0.35); tone(c, 120, 0.12, 'sine', 0.25); }
+function sfxCapture() { const c = ac(); if (!c) return; tone(c, 700, 0.02, 'square', 0.1); tone(c, 140, 0.16, 'sine', 0.45); tone(c, 90, 0.18, 'triangle', 0.3); }
+function sfxSelect() { const c = ac(); if (!c) return; tone(c, 600, 0.05, 'sine', 0.12); }
+function sfxIllegal() { const c = ac(); if (!c) return; tone(c, 140, 0.1, 'square', 0.12); }
+function sfxWin() { const c = ac(); if (!c) return; [523, 659, 784].forEach((f, i) => tone(c, f, 0.18, 'sine', 0.28, i * 0.09)); }
+function sfxDraw() { const c = ac(); if (!c) return; tone(c, 440, 0.22, 'sine', 0.25); }
 function applySound() {
   $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
   try { localStorage.setItem('puka-sound', soundOn ? 'on' : 'off'); } catch (e) {}
