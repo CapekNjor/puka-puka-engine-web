@@ -82,6 +82,14 @@
   .cell.suggfrom, .cell.suggto { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); }
   .handchip.sugg { outline: 2px solid var(--accent); outline-offset: 1px; }
   .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); font-weight: 400; }
+  /* Minimalist piece icons: single-colour SVG silhouettes, currentColor
+     so they take the side's muted ink — no emoji, no extra colour. */
+  .cell svg { width: 32px; height: 32px; display: block; }
+  .handchip svg, .pal svg { width: 20px; height: 20px; vertical-align: -4px; }
+  .pal svg { width: 22px; height: 22px; }
+  .handrow svg { width: 18px; height: 18px; vertical-align: -3px; }
+  .ghost svg { width: 36px; height: 36px; display: block; }
+  .rules td svg { width: 20px; height: 20px; vertical-align: -4px; margin-right: 4px; }
   .legend { font-size: 12px; color: var(--muted); }
   .hands { font-size: 14px; }
   .hands b.you { color: var(--you-ink); } .hands b.rival { color: var(--rival-ink); }
@@ -240,11 +248,11 @@
       <summary>Rules (summary)</summary>
       <table class="rules">
         <tr><th>Piece</th><th>Move (1 step)</th></tr>
-        <tr><td>L Leader</td><td>any direction</td></tr>
-        <tr><td>W Whale</td><td>diagonal</td></tr>
-        <tr><td>D Dolphin</td><td>horizontal / vertical</td></tr>
-        <tr><td>T Turtle (Green)</td><td>forward only</td></tr>
-        <tr><td>T Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M7 36 5 14l11 9L24 8l8 15 11-9-2 22Z"/><rect x="7" y="39" width="34" height="4" rx="1.5"/></svg> Leader</td><td>any direction</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4 27C4 19 12 13 22 13c7 0 13 2 16 6l8-5-2 6 2 7-8-6c-3 4-9 7-16 7-10 0-18-2-18-5Z"/><path d="M16 8v5M21 7v6M26 8v5" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg> Whale</td><td>diagonal</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M5 31C9 21 19 14 29 16c6 1 11 4 14 8l-6 1c-2 4-8 7-15 7-7 0-15 0-17-1Z"/><path d="M23 16l4-8 3 8Z"/></svg> Dolphin</td><td>horizontal / vertical</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="41" cy="29" r="4.5"/><rect x="11" y="31" width="7" height="5" rx="2.5"/><rect x="30" y="31" width="7" height="5" rx="2.5"/></svg> Turtle (Green)</td><td>forward only</td></tr>
+        <tr><td><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="41" cy="29" r="4.5"/><rect x="11" y="31" width="7" height="5" rx="2.5"/><rect x="30" y="31" width="7" height="5" rx="2.5"/></svg> Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
       </table>
       <p>Each turn: move 1 piece <b>or</b> drop 1 recruited piece on an empty square. A captured enemy piece becomes yours; a captured Turtle Gold reverts to Turtle Green in hand. A Turtle Green that <b>moves</b> into the far column becomes Gold — if dropped there directly, it stays Green.</p>
       <p>Win: push the enemy Leader into the water, or <b>Try</b> — your Leader enters the far column and the opponent can't push it on the next turn. Draw if the exact same position appears 3×. No legal moves = loss.</p>
@@ -259,7 +267,16 @@
 <script>
 'use strict';
 const E = window.PukaEngine;
-const LETTER = { 1: 'L', 2: 'W', 3: 'D', 4: 'T', 5: 'T' }; // pieces as plain letters, no emoji
+// Minimalist piece icons: one-colour SVG silhouettes (crown / whale /
+// dolphin / turtle), currentColor so each side tints them in its own
+// muted ink. Gold Turtle reuses the turtle icon on a gold-tinted cell.
+const ICON = {
+  1: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M7 36 5 14l11 9L24 8l8 15 11-9-2 22Z"/><rect x="7" y="39" width="34" height="4" rx="1.5"/></svg>',
+  2: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4 27C4 19 12 13 22 13c7 0 13 2 16 6l8-5-2 6 2 7-8-6c-3 4-9 7-16 7-10 0-18-2-18-5Z"/><path d="M16 8v5M21 7v6M26 8v5" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+  3: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M5 31C9 21 19 14 29 16c6 1 11 4 14 8l-6 1c-2 4-8 7-15 7-7 0-15 0-17-1Z"/><path d="M23 16l4-8 3 8Z"/></svg>',
+  4: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="41" cy="29" r="4.5"/><rect x="11" y="31" width="7" height="5" rx="2.5"/><rect x="30" y="31" width="7" height="5" rx="2.5"/></svg>',
+  5: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M8 31C8 20 15 12 24 12s16 8 16 19Z"/><circle cx="41" cy="29" r="4.5"/><rect x="11" y="31" width="7" height="5" rx="2.5"/><rect x="30" y="31" width="7" height="5" rx="2.5"/></svg>',
+};
 const NAME = { 1: 'Leader', 2: 'Whale', 3: 'Dolphin', 4: 'Turtle', 5: 'Turtle (Gold)' };
 
 let pos = E.stageToPosition(E.STAGES[0]);
@@ -418,7 +435,8 @@ function render() {
         const t = Math.abs(code);
         cell.classList.add(side === E.YOU ? 'you' : 'rival');
         if (t === E.GOLD) cell.classList.add('gold');
-        cell.textContent = LETTER[t]; // Gold Turtle is the same letter on a gold-tinted cell
+        cell.innerHTML = ICON[t];
+        cell.dataset.piece = String(t);
       }
       if (mode === 'play' && sel && sel.kind === 'board' && sel.r === r && sel.c === c)
         cell.classList.add('sel');
@@ -457,7 +475,7 @@ function render() {
         const isSugg = hint && hint.isDrop && hint.piece === t && side === pos.side;
         s += '<button type="button" class="handchip ' + (side === E.YOU ? 'you' : 'rival') +
           (side !== pos.side ? ' dim' : '') + (isSel ? ' sel' : '') + (isSugg ? ' sugg' : '') +
-          '" data-hand="' + side + ':' + t + '">' + LETTER[t] + ' × ' + n + '</button>';
+          '" data-hand="' + side + ':' + t + '">' + ICON[t] + ' × ' + n + '</button>';
       }
       return s || '—';
     };
@@ -467,7 +485,7 @@ function render() {
     const handStr = side => {
       const parts = [];
       for (let t = E.WHALE; t <= E.TURTLE; t++)
-        for (let i = 0; i < pos.hand[side][t]; i++) parts.push(LETTER[t]);
+        for (let i = 0; i < pos.hand[side][t]; i++) parts.push(ICON[t]);
       return parts.join(' ') || '—';
     };
     handsEl.innerHTML = '<b class="you">Your hand:</b> ' + handStr(E.YOU) +
@@ -543,7 +561,7 @@ function renderHandEditor() {
       minus.type = 'button'; minus.textContent = '−';
       minus.addEventListener('click', () => setHand(side, t, -1));
       const mid = document.createElement('span');
-      mid.textContent = LETTER[t] + ' × ' + pos.hand[side][t];
+      mid.innerHTML = ICON[t] + ' × ' + pos.hand[side][t];
       const plus = document.createElement('button');
       plus.type = 'button'; plus.textContent = '+';
       plus.addEventListener('click', () => setHand(side, t, 1));
@@ -571,7 +589,7 @@ function renderPalette() {
   el.innerHTML = '';
   const mk = (label, cls, brushVal) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'pal ' + cls; b.textContent = label;
+    b.type = 'button'; b.className = 'pal ' + cls; b.innerHTML = label;
     const active = brushVal.eraser ? !!brush.eraser
       : !brush.eraser && brush.side === brushVal.side && brush.type === brushVal.type;
     if (active) b.classList.add('active');
@@ -580,7 +598,7 @@ function renderPalette() {
   };
   for (const side of [E.YOU, E.RIVAL]) {
     for (const t of [E.LEADER, E.WHALE, E.DOLPHIN, E.TURTLE]) {
-      mk(LETTER[t] + ' ' + NAME[t], side === E.YOU ? 'you' : 'rival', { side, type: t });
+      mk(ICON[t] + ' ' + NAME[t], side === E.YOU ? 'you' : 'rival', { side, type: t });
     }
   }
   mk('Erase', 'erase', { eraser: true });
@@ -765,7 +783,7 @@ function hintMove() {
         hint = { fr: res.best.fr, fc: res.best.fc, tr: res.best.tr, tc: res.best.tc, isDrop: res.best.isDrop, piece: res.best.piece };
         const mateTxt = res.mate ? ' — Win in ' + res.mateIn + (res.mateIn === 1 ? ' move' : ' moves') : '';
         $('hint').innerHTML = res.best.isDrop
-          ? 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap ' + LETTER[res.best.piece] + ' in your hand, then the target square.'
+          ? 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap ' + NAME[res.best.piece] + ' in your hand, then the target square.'
           : 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap the outlined piece, then the target square.';
       } else $('hint').textContent = 'No legal moves.';
     } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
@@ -806,20 +824,20 @@ function onCellClick(r, c) {
   if (isOwnPiece(pos.b[r][c])) return;
   tapCell(r, c);
 }
-function showGhost(emoji, x, y) {
-  ghostEl.textContent = emoji;
+function showGhost(icon, x, y) {
+  ghostEl.innerHTML = icon;
   ghostEl.style.display = 'block';
   ghostEl.style.left = x + 'px';
   ghostEl.style.top = y + 'px';
 }
 function moveGhost(x, y) { ghostEl.style.left = x + 'px'; ghostEl.style.top = y + 'px'; }
 function hideGhost() { ghostEl.style.display = 'none'; }
-function beginDrag(s, emoji, ev) {
+function beginDrag(s, icon, ev) {
   const wasSel = sel && sel.kind === s.kind &&
     (s.kind === 'board' ? (sel.r === s.r && sel.c === s.c) : (sel.type === s.type));
   sel = s;
   drag = { sel: s, startX: ev.clientX, startY: ev.clientY, moved: false, wasSel: !!wasSel };
-  showGhost(emoji, ev.clientX, ev.clientY);
+  showGhost(icon, ev.clientX, ev.clientY);
   if (!wasSel) sfxSelect();
   render();
   window.addEventListener('pointermove', onDragMove);
@@ -830,13 +848,13 @@ function onCellPointerDown(ev, r, c) {
   const code = pos.b[r][c];
   if (!isOwnPiece(code)) return;
   ev.preventDefault();
-  beginDrag({ kind: 'board', r, c }, LETTER[Math.abs(code)], ev);
+  beginDrag({ kind: 'board', r, c }, ICON[Math.abs(code)], ev);
 }
 function onChipPointerDown(ev, side, type) {
   if (!canPlayNow()) return;
   if (side !== pos.side || pos.hand[side][type] <= 0) return;
   ev.preventDefault();
-  beginDrag({ kind: 'hand', type }, LETTER[type], ev);
+  beginDrag({ kind: 'hand', type }, ICON[type], ev);
 }
 function onDragMove(ev) {
   if (!drag) return;
