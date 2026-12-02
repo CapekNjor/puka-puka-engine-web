@@ -1,8 +1,11 @@
 # PukaEngine Web
 
 Web app buat **Puka Puka Fight (hololive Dreams)** — varian Dobutsu Shogi.
-Pilih stage challenge 1–50 (atau susun papan sendiri), klik **Solve**, dan
-engine akan memberi langkah terbaik beserta skor, mate, dan PV-nya.
+Main langsung (biru duluan, lawan engine atau 2 pemain), pilih stage
+challenge 1–50, Freeplay 3×4 / 4×4, atau susun papan sendiri, lalu klik
+**Solve** dan engine akan memberi langkah terbaik beserta skor, mate, dan
+PV-nya. Ada **night mode** (tombol 🌙 Night di kanan atas, pilihan tersimpan
+di browser dan ikut setting HP kalau belum pernah dipilih).
 
 Live di GitHub Pages: **https://CapekNjor.github.io/puka-puka-engine-web/**
 
@@ -26,7 +29,9 @@ python3 -m http.server 8000
 
 1. **Stage:** pilih Stage 1–50 dari dropdown (atau tombol ‹ ›). Papan dan
    tangan kedua pihak langsung tampil. Stage 18–20, 33–35, 48–50 papannya
-   4×4, sisanya 3×4.
+   4×4, sisanya 3×4. Di ujung daftar ada **Freeplay 3×4** dan **Freeplay 4×4**
+   — posisi awal standar Free Play (dari holodori.best/tools/puka), tanpa
+   bidak di tangan, biru jalan duluan.
 2. **Main (mode ▶️ Main, default):** banner giliran di atas papan selalu
    jelas — **🔵 Biru jalan duluan, 🔴 Merah kedua**. Ketuk bidakmu: titik
    biru muncul di semua kotak yang boleh dituju — cuma langkah legal sesuai
@@ -93,13 +98,19 @@ Dites dengan Node sebelum dipublish (skrip tes ada di `workspace/puka-engine/`:
 - **Perft cocok persis** dengan move-gen Python independen untuk stage
   1, 2, 5, 12, 18, 33, 50, depth 1–3 — mis. stage 1: 4/20/106,
   stage 50: 27/383/6790.
-- **Solve 50/50 stage legal** (depth 8, batas 1 dtk): semua bestmove legal
+- **Solve 52/52 stage legal** (depth 8, batas 1 dtk): semua bestmove legal
   menurut validator Python, **15 stage ketemu forced mate**, tanpa crash.
   (Engine C++ pada depth 9 menemukan 19 mate — versi JS sedikit lebih
   dangkal karena JavaScript lebih lambat dari C++ pada batas waktu yang sama.)
-- **UI smoke test 23/23 lolos**: load stage, solve, mainkan langkah, undo,
-  cegah Leader dobel, ganti ukuran papan, dan blokir Solve saat papan
-  tidak valid.
+- **Freeplay 51/52 perft cocok** dengan move-gen Python independen
+  (depth 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
+- **UI smoke test 30/30 lolos**: load stage, solve, mainkan langkah, undo,
+  cegah Leader dobel, ganti ukuran papan, blokir Solve saat papan
+  tidak valid, plus banner giliran biru di mode Main, toggle night mode,
+  dan 52 opsi stage (termasuk Freeplay 3×4 & 4×4).
+- **Play test 25+ lolos** (`test_web_play.js`): teleport ditolak, giliran
+  berganti tiap langkah, drop (termasuk Turtle di kolom ujung tetap Green),
+  dan game acak dari stage 1, 2, 5, 19, 33, 50 berakhir bersih.
 - `index.html` dan `engine.js` tidak memuat URL eksternal apa pun
   (tidak ada CDN, font, atau fetch) — halaman jalan 100% offline.
 

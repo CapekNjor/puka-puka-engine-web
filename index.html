@@ -5,17 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PukaEngine — Puka Puka Fight Solver</title>
 <style>
+  :root {
+    --bg: #eef3f8; --card: #fff; --text: #1f2937; --muted: #64748b; --muted2: #475569;
+    --border: #dbe4ee; --input-border: #cbd5e1; --input-bg: #fff;
+    --cell-bg: #f8fafc; --cell-border: #dbe4ee;
+    --you-bg: #dbeafe; --you-border: #60a5fa; --you-soft: #eff6ff;
+    --rival-bg: #fee2e2; --rival-border: #f87171; --rival-soft: #fef2f2;
+    --gold-bg: #fef3c7; --gold-border: #f59e0b;
+    --log-bg: #f8fafc;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --muted2: #cbd5e1;
+    --border: #334155; --input-border: #475569; --input-bg: #1e293b;
+    --cell-bg: #0f172a; --cell-border: #334155;
+    --you-bg: #1e3a8a; --you-border: #3b82f6; --you-soft: #172554;
+    --rival-bg: #7f1d1d; --rival-border: #ef4444; --rival-soft: #450a0a;
+    --gold-bg: #78350f; --gold-border: #f59e0b;
+    --log-bg: #0f172a;
+    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #eef3f8; color: #1f2937; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
   .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 40px; }
+  .headrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .headrow h1 { margin: 6px 0 2px; }
   h1 { font-size: 22px; margin: 6px 0 2px; }
-  .sub { color: #64748b; font-size: 13px; margin: 0 0 14px; }
-  .card { background: #fff; border: 1px solid #dbe4ee; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  #themeBtn { font-size: 14px; padding: 6px 10px; white-space: nowrap; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   .card h2 { font-size: 15px; margin: 0 0 10px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .row + .row { margin-top: 8px; }
-  label { font-size: 13px; color: #475569; }
-  select, button { font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1f2937; }
+  label { font-size: 13px; color: var(--muted2); }
+  select, button { font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); }
   button { cursor: pointer; }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button.primary { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 600; }
@@ -23,65 +46,68 @@
   button.danger { background: #fff; border-color: #fca5a5; color: #b91c1c; }
   .modetoggle { display: flex; gap: 8px; margin-bottom: 12px; }
   .modetoggle button { flex: 1; font-size: 16px; padding: 12px 8px; font-weight: 700; }
-  .modetoggle button.active { background: #1f2937; color: #fff; border-color: #1f2937; }
+  .modetoggle button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
   .turnbanner { font-size: 18px; font-weight: 800; text-align: center; padding: 12px 8px; border-radius: 10px; margin: 8px 0 4px; line-height: 1.3; }
   .turnbanner.tb-you { background: #dbeafe; color: #1e40af; border: 2px solid #60a5fa; }
   .turnbanner.tb-rival { background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
   .turnbanner.tb-end { background: #dcfce7; color: #166534; border: 2px solid #4ade80; }
   .turnbanner.tb-think { background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; }
-  .turnsub { text-align: center; font-size: 12px; color: #64748b; margin: 0 0 4px; }
+  .turnsub { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
   .stage-nav { display: flex; gap: 8px; align-items: center; }
   .stage-nav select { flex: 1; min-width: 0; }
   .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 6px; }
   .board.playing { user-select: none; -webkit-user-select: none; }
   .board.playing .cell { touch-action: none; }
-  .cell { position: relative; aspect-ratio: 1; border-radius: 10px; border: 2px solid #dbe4ee; background: #f8fafc; font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-  .cell.you { background: #dbeafe; border-color: #60a5fa; }
-  .cell.rival { background: #fee2e2; border-color: #f87171; }
-  .cell.gold { background: #fef3c7; border-color: #f59e0b; }
+  .cell { position: relative; aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--cell-border); background: var(--cell-bg); font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .cell.you { background: var(--you-bg); border-color: var(--you-border); }
+  .cell.rival { background: var(--rival-bg); border-color: var(--rival-border); }
+  .cell.gold { background: var(--gold-bg); border-color: var(--gold-border); }
   .cell.trycol { box-shadow: inset 0 0 0 3px #86efac; }
-  .cell.sel { outline: 3px solid #111827; outline-offset: 1px; }
+  .cell.sel { outline: 3px solid var(--text); outline-offset: 1px; }
   .cell.dest::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: #2563eb; opacity: .6; position: absolute; z-index: 2; }
   .cell.destcap { outline: 3px solid #dc2626; outline-offset: 1px; }
   .cell.desttry { box-shadow: inset 0 0 0 3px #16a34a, inset 0 0 0 6px #bbf7d0; }
   .cell.hintfrom { background: #fde68a !important; }
   .cell.hintto { box-shadow: inset 0 0 0 3px #f59e0b; }
-  .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: #94a3b8; }
+  .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); }
   .cell .star { position: absolute; left: 4px; top: 0; font-size: 12px; color: #b45309; }
-  .legend { font-size: 12px; color: #64748b; }
+  .legend { font-size: 12px; color: var(--muted); }
   .hands { font-size: 14px; }
   .hands b.you { color: #2563eb; } .hands b.rival { color: #dc2626; }
   .handchip { font-size: 16px; padding: 6px 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
-  .handchip.you { border-color: #60a5fa; background: #eff6ff; }
-  .handchip.rival { border-color: #f87171; background: #fef2f2; }
+  .handchip.you { border-color: var(--you-border); background: var(--you-soft); }
+  .handchip.rival { border-color: var(--rival-border); background: var(--rival-soft); }
   .handchip.dim { opacity: .45; }
-  .handchip.sel { outline: 3px solid #111827; outline-offset: 1px; }
+  .handchip.sel { outline: 3px solid var(--text); outline-offset: 1px; }
   .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .pal { font-size: 13px; padding: 8px 4px; }
-  .pal.you { border-color: #60a5fa; background: #eff6ff; }
-  .pal.rival { border-color: #f87171; background: #fef2f2; }
-  .pal.active { outline: 3px solid #1f2937; outline-offset: -1px; font-weight: 700; }
+  .pal.you { border-color: var(--you-border); background: var(--you-soft); }
+  .pal.rival { border-color: var(--rival-border); background: var(--rival-soft); }
+  .pal.active { outline: 3px solid var(--text); outline-offset: -1px; font-weight: 700; }
   .handrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; }
-  .handrow .lbl { min-width: 74px; font-size: 13px; color: #475569; }
+  .handrow .lbl { min-width: 74px; font-size: 13px; color: var(--muted2); }
   .handrow button { padding: 4px 9px; font-size: 14px; }
   .warn { color: #b91c1c; font-size: 13px; font-weight: 600; }
   .ok { color: #15803d; font-size: 13px; }
   .result { font-size: 15px; }
   .result .best { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
   .result .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
-  .muted { color: #64748b; font-size: 12px; }
-  .movelog { font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1.7; max-height: 130px; overflow: auto; background: #f8fafc; border: 1px solid #dbe4ee; border-radius: 8px; padding: 8px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .movelog { font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1.7; max-height: 130px; overflow: auto; background: var(--log-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
   .ghost { position: fixed; left: 0; top: 0; font-size: 38px; line-height: 1; pointer-events: none; z-index: 99; transform: translate(-50%, -60%); display: none; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
   details { font-size: 13px; line-height: 1.55; }
   details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   table.rules { border-collapse: collapse; margin: 8px 0; }
-  table.rules td, table.rules th { border: 1px solid #dbe4ee; padding: 5px 8px; text-align: left; font-size: 13px; }
-  .fen { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; color: #475569; }
+  table.rules td, table.rules th { border: 1px solid var(--border); padding: 5px 8px; text-align: left; font-size: 13px; }
+  .fen { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; color: var(--muted2); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>PukaEngine</h1>
+  <div class="headrow">
+    <h1>PukaEngine</h1>
+    <button id="themeBtn" type="button" title="Ganti mode gelap / terang">🌙 Night</button>
+  </div>
   <p class="sub">Main Puka Puka Fight (hololive Dreams) — varian Dobutsu Shogi. Jalan 100% offline, tanpa login, tanpa upload.</p>
 
   <div class="modetoggle">
@@ -219,6 +245,24 @@ const boardEl = $('board'), statusEl = $('status'), handsEl = $('hands'),
       fenEl = $('fen'), resultEl = $('result'),
       turnBannerEl = $('turnBanner'), turnSubEl = $('turnSub'),
       ghostEl = $('ghost');
+
+function stageLabel(st) { return st.name || ('Stage ' + st.n); }
+function stageLabelByNo(n) { const st = E.STAGES[n - 1]; return st ? stageLabel(st) : ('Stage ' + n); }
+
+// Night mode: saved choice wins, otherwise follow the device setting.
+let currentTheme = 'light';
+function applyTheme(t) {
+  currentTheme = t;
+  if (document.documentElement) document.documentElement.dataset.theme = t;
+  $('themeBtn').textContent = t === 'dark' ? '☀️ Day' : '🌙 Night';
+  try { localStorage.setItem('puka-theme', t); } catch (e) {}
+}
+function initTheme() {
+  let t = null;
+  try { t = localStorage.getItem('puka-theme'); } catch (e) {}
+  if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  applyTheme(t);
+}
 
 function ser(p) { return JSON.stringify({ rows: p.rows, cols: p.cols, b: p.b, hand: p.hand, side: p.side }); }
 function deser(s) {
@@ -382,13 +426,13 @@ function render() {
       msg = '<span class="ok">Langkah terakhir: ' + (lastMoveInfo.side === E.YOU ? '🔵 ' : '🔴 ') + E.moveToString(lm) +
         (lm.captured ? ' menangkap ' + NAME[lm.captured] : '') +
         (lm.isPromotion ? ' — Turtle jadi Gold' : '') + (lm.isTry ? ' — Try!' : '') + '</span>';
-    } else msg = '<span class="ok">Stage ' + (stageNo || 'manual') + ' — Biru jalan duluan.</span>';
+    } else msg = '<span class="ok">' + (stageNo ? stageLabelByNo(stageNo) : 'Papan manual') + ' — Biru jalan duluan.</span>';
   } else {
     if (pos.terminal === 1) msg = '<span class="ok">You menang.</span>';
     else if (pos.terminal === 2) msg = '<span class="ok">Rival menang.</span>';
     else if ((gameHistory[E.posKey(pos)] || 0) >= 3) msg = '<span class="ok">Seri — posisi yang sama muncul 3×.</span>';
     else if (!leadersValid()) msg = '<span class="warn">Leader harus tepat 1 per pihak — sekarang You: ' + ly + ', Rival: ' + lr + '. Solve diblokir.</span>';
-    else msg = '<span class="ok">Papan valid — Leader You: 1, Rival: 1.' + (stageNo ? ' Stage ' + stageNo + '.' : ' Mode manual.') + '</span>';
+    else msg = '<span class="ok">Papan valid — Leader You: 1, Rival: 1.' + (stageNo ? ' ' + stageLabelByNo(stageNo) + '.' : ' Mode manual.') + '</span>';
   }
   statusEl.innerHTML = msg;
   $('solveBtn').disabled = !leadersValid() || !!pos.terminal;
@@ -707,12 +751,12 @@ const stageSel = $('stageSelect');
 for (const st of E.STAGES) {
   const o = document.createElement('option');
   o.value = String(st.n);
-  o.textContent = 'Stage ' + st.n + (st.rows === 4 ? ' (4×4)' : ' (3×4)');
+  o.textContent = st.name ? st.name : ('Stage ' + st.n + (st.rows === 4 ? ' (4×4)' : ' (3×4)'));
   stageSel.appendChild(o);
 }
 stageSel.addEventListener('change', () => loadStage(parseInt(stageSel.value, 10)));
-$('prevStage').addEventListener('click', () => { const n = stageNo || 1; loadStage(n <= 1 ? 50 : n - 1); });
-$('nextStage').addEventListener('click', () => { const n = stageNo || 50; loadStage(n >= 50 ? 1 : n + 1); });
+$('prevStage').addEventListener('click', () => { const n = stageNo || 1; loadStage(n <= 1 ? E.STAGES.length : n - 1); });
+$('nextStage').addEventListener('click', () => { const n = stageNo || E.STAGES.length; loadStage(n >= E.STAGES.length ? 1 : n + 1); });
 $('sizeSelect').addEventListener('change', () => {
   const rows = parseInt($('sizeSelect').value, 10);
   if (rows === pos.rows) return;
@@ -757,7 +801,11 @@ $('startBtn').addEventListener('click', startGame);
 $('rematchBtn').addEventListener('click', startGame);
 $('hintBtn').addEventListener('click', hintMove);
 $('oppSelect').addEventListener('change', () => { opponent = $('oppSelect').value; });
+$('themeBtn').addEventListener('click', () => {
+  applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+});
 
+initTheme();
 resetPlayState();
 renderPalette();
 render();
