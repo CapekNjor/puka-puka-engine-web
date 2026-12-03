@@ -85,7 +85,6 @@
   .handchip.sugg { outline: 2px solid var(--accent); outline-offset: 1px; animation: hintGlow 1.4s ease-in-out infinite; }
   @keyframes hintGlow { 0%, 100% { box-shadow: 0 0 8px 2px var(--accent-glow); } 50% { box-shadow: 0 0 18px 5px var(--accent-glow); } }
   @keyframes hintPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-  .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); font-weight: 400; }
   /* Piece logos: traced SVGs, one neutral colour (near-black in light
      mode, near-white in dark mode — var(--text) — so they stay readable
      on both themes). Gold Turtle gets a white glow + a gold accent glow. */
@@ -99,13 +98,13 @@
      where it can move (mirrored for Rival, whose forward is left).
      Leader 8 dots, Whale 4 diagonal, Dolphin 4 orthogonal,
      Turtle Green 1 forward, Turtle Gold 6 (all except backward diagonals). */
-  .cell .mdot { position: absolute; width: 7px; height: 7px; border-radius: 0; transform: translate(-50%,-50%); pointer-events: none; }
+  .cell .mdot { position: absolute; width: 5px; height: 5px; border-radius: 0; transform: translate(-50%,-50%); pointer-events: none; }
   .cell.you .mdot { background: var(--you-ink); }
   .cell.rival .mdot { background: var(--rival-ink); }
-  .mdot.n { top: 8%; left: 50%; } .mdot.ne { top: 8%; left: 92%; }
-  .mdot.e { top: 50%; left: 92%; } .mdot.se { top: 92%; left: 92%; }
-  .mdot.s { top: 92%; left: 50%; } .mdot.sw { top: 92%; left: 8%; }
-  .mdot.w { top: 50%; left: 8%; } .mdot.nw { top: 8%; left: 8%; }
+  .mdot.n { top: 12%; left: 50%; } .mdot.ne { top: 12%; left: 88%; }
+  .mdot.e { top: 50%; left: 88%; } .mdot.se { top: 88%; left: 88%; }
+  .mdot.s { top: 88%; left: 50%; } .mdot.sw { top: 88%; left: 12%; }
+  .mdot.w { top: 50%; left: 12%; } .mdot.nw { top: 12%; left: 12%; }
   .handrow svg { width: 18px; height: 18px; vertical-align: -3px; }
   .legend { font-size: 12px; color: var(--muted); }
   .hands { font-size: 14px; }
@@ -489,9 +488,6 @@ function render() {
         if (!lm.isDrop && lm.fr === r && lm.fc === c) cell.classList.add('hintfrom');
         if (lm.tr === r && lm.tc === c) cell.classList.add('hintto');
       }
-      const coord = document.createElement('span');
-      coord.className = 'coord'; coord.textContent = E.sqName(r, c);
-      cell.appendChild(coord);
       cell.addEventListener('click', () => onCellClick(r, c));
       cell.addEventListener('pointerdown', ev => onCellPointerDown(ev, r, c));
       boardEl.appendChild(cell);
