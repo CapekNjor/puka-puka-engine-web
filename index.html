@@ -12,10 +12,10 @@
   :root {
     --bg: #eef2f7; --card: #fbfdff; --text: #1e2a3a; --muted: #5d6b7d; --muted2: #37455c;
     --border: #dde4ee; --input-border: #c3d0e4; --input-bg: #fbfdff;
-    --cell-bg: #f7f9fc; --cell-border: #dde4ee;
-    --you-bg: #e3e6f0; --you-border: #aab2cc; --you-soft: #eef0f7; --you-ink: #44507e;
-    --rival-bg: #f0e3e3; --rival-border: #c9a9a9; --rival-soft: #f7eeee; --rival-ink: #7d4a4a;
-    --gold-bg: #f3ead3; --gold-border: #d3bd8a;
+    --cell-bg: #ffffff; --cell-border: #c9d4e6;
+    --you-bg: #d9e0f2; --you-border: #9aa5c6; --you-soft: #eef0f7; --you-ink: #44507e;
+    --rival-bg: #f2dcdc; --rival-border: #c09a9a; --rival-soft: #f7eeee; --rival-ink: #7d4a4a;
+    --gold-bg: #f5e9c8; --gold-border: #c9ad72;
     --accent-soft: #dbe7f7;
     --log-bg: #f7f9fc;
     --accent: #2563eb; --accent-ink: #fff; --accent-glow: rgba(37, 99, 235, .8);
@@ -25,10 +25,10 @@
   [data-theme="dark"] {
     --bg: #0d1526; --card: #131f33; --text: #e2e8f5; --muted: #8fa0bd; --muted2: #b9c6de;
     --border: #24334f; --input-border: #2f4a75; --input-bg: #182642;
-    --cell-bg: #111d33; --cell-border: #26344f;
-    --you-bg: #1e2a4a; --you-border: #3d5578; --you-soft: #16233c; --you-ink: #a8b2d8;
-    --rival-bg: #3d262b; --rival-border: #6e4448; --rival-soft: #2e1d21; --rival-ink: #d8a8a8;
-    --gold-bg: #33291a; --gold-border: #6b5a33;
+    --cell-bg: #1a2a47; --cell-border: #33456b;
+    --you-bg: #27395f; --you-border: #4a6690; --you-soft: #16233c; --you-ink: #a8b2d8;
+    --rival-bg: #4d2f36; --rival-border: #82565b; --rival-soft: #2e1d21; --rival-ink: #d8a8a8;
+    --gold-bg: #3d2f1e; --gold-border: #7d6a3e;
     --accent-soft: #1a2c4a;
     --log-bg: #0f1a2e;
     --accent: #5b9bf5; --accent-ink: #0d1526; --accent-glow: rgba(91, 155, 245, .8);
@@ -672,6 +672,8 @@ function sfxSelect() { const c = ac(); if (!c) return; tone(c, 900, 0.05, 'sine'
 function sfxIllegal() { const c = ac(); if (!c) return; tone(c, 180, 0.12, 'square', 0.2); }
 function sfxWin() { const c = ac(); if (!c) return; [523, 659, 784].forEach((f, i) => tone(c, f, 0.2, 'sine', 0.45, i * 0.09)); }
 function sfxDraw() { const c = ac(); if (!c) return; tone(c, 440, 0.22, 'sine', 0.4); }
+function sfxHintPress() { const c = ac(); if (!c) return; tone(c, 1300, 0.04, 'sine', 0.25); tone(c, 1000, 0.05, 'sine', 0.25, 0.05); }
+function sfxHintFound() { const c = ac(); if (!c) return; tone(c, 880, 0.12, 'sine', 0.35); tone(c, 1320, 0.18, 'sine', 0.35, 0.1); }
 function applySound() {
   $('soundBtn').textContent = soundOn ? 'Sound on' : 'Sound off';
   try { localStorage.setItem('puka-sound', soundOn ? 'on' : 'off'); } catch (e) {}
@@ -802,6 +804,7 @@ function updateWinEst() {
 }
 function hintMove() {
   if (pos.terminal || engineThinking) return;
+  sfxHintPress();
   // Hint always uses the strongest search (depth 10), independent of the
   // opponent strength ("Strength") setting, which only sets the engine's
   // own replies.
@@ -815,6 +818,7 @@ function hintMove() {
         $('hint').innerHTML = res.best.isDrop
           ? 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap ' + NAME[res.best.piece] + ' in your hand, then the target square.'
           : 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap the outlined piece, then the target square.';
+        sfxHintFound();
       } else $('hint').textContent = 'No legal moves.';
     } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
     render();

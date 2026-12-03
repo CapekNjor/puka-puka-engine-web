@@ -20,7 +20,8 @@ Green 1 dot forward, Turtle Gold 6 dots (all except the backward
 diagonals) — mirrored for Rival, whose forward is left. The Light button at the top right
 switches to the light theme, and the choice is saved in the browser.
 Blue (You) and red (Rival) appear only as low-saturation tints of the
-same palette, so nothing clashes.
+same palette, so nothing clashes. The board cells are a little brighter
+than the page background so the board stands out.
 
 **Stage Detector is merged in here** — in Set Up Board mode, next to
 the editor there is a Stage Detector panel that live-matches your
@@ -80,7 +81,9 @@ python3 -m http.server 8000
    Solve announce a forced win the same way.
    The hint's origin & target squares get a soft accent outline with a
    gentle glow, and the hinted piece pulses slightly (a small scale
-   animation) so the suggestion is easy to spot.
+   animation) so the suggestion is easy to spot. A short blip plays when
+   you press Engine hint, and a soft chime when the answer is found (both
+   follow the Sound on/off toggle).
    If the hint is a drop from hand, the matching hand chip glows too —
    tap that hand piece, then the target square. The Hint button sits
    at the bottom right of the board (no longer in the Play card) so it is
