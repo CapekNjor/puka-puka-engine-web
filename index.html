@@ -18,7 +18,7 @@
     --gold-bg: #f3ead3; --gold-border: #d3bd8a;
     --accent-soft: #dbe7f7;
     --log-bg: #f7f9fc;
-    --accent: #2563eb; --accent-ink: #fff;
+    --accent: #2563eb; --accent-ink: #fff; --accent-glow: rgba(37, 99, 235, .35);
     --shadow: 0 1px 2px rgba(15, 35, 70, .05), 0 6px 18px rgba(15, 35, 70, .05);
     color-scheme: light;
   }
@@ -31,7 +31,7 @@
     --gold-bg: #33291a; --gold-border: #6b5a33;
     --accent-soft: #1a2c4a;
     --log-bg: #0f1a2e;
-    --accent: #5b9bf5; --accent-ink: #0d1526;
+    --accent: #5b9bf5; --accent-ink: #0d1526; --accent-glow: rgba(91, 155, 245, .5);
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
     color-scheme: dark;
   }
@@ -78,9 +78,13 @@
   .cell.desttry { box-shadow: inset 0 0 0 2px var(--accent); }
   .cell.hintfrom { background: var(--accent-soft) !important; }
   .cell.hintto { box-shadow: inset 0 0 0 2px var(--accent); }
-  /* Hint (suggestion): a plain soft accent outline, no glow, no animation. */
-  .cell.suggfrom, .cell.suggto { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); }
-  .handchip.sugg { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* Hint (suggestion): soft accent outline + a gentle glow and a small
+     transform pulse, so the hinted piece and its target are easy to see. */
+  .cell.suggfrom, .cell.suggto { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); animation: hintGlow 1.4s ease-in-out infinite; }
+  .cell.suggfrom svg { animation: hintPulse 1.4s ease-in-out infinite; }
+  .handchip.sugg { outline: 2px solid var(--accent); outline-offset: 1px; animation: hintGlow 1.4s ease-in-out infinite; }
+  @keyframes hintGlow { 0%, 100% { box-shadow: 0 0 6px 1px var(--accent-glow); } 50% { box-shadow: 0 0 14px 4px var(--accent-glow); } }
+  @keyframes hintPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
   .cell .coord { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: var(--muted); font-weight: 400; }
   /* Piece logos: traced SVGs, one neutral colour (near-black in light
      mode, near-white in dark mode — var(--text) — so they stay readable

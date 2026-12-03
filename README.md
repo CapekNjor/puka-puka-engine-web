@@ -78,9 +78,10 @@ python3 -m http.server 8000
    has a forced win — e.g. "Blue wins in 3 moves" (shown for whoever is to
    move; it stays empty when no forced win is found). The hint and
    Solve announce a forced win the same way.
-   The hint's origin & target squares get a plain soft accent outline
-   (no glow, no animation).
-   If the hint is a drop from hand, the matching hand chip is outlined too —
+   The hint's origin & target squares get a soft accent outline with a
+   gentle glow, and the hinted piece pulses slightly (a small scale
+   animation) so the suggestion is easy to spot.
+   If the hint is a drop from hand, the matching hand chip glows too —
    tap that hand piece, then the target square. The Hint button sits
    at the bottom right of the board (no longer in the Play card) so it is
    easy to reach without scrolling; it is hidden in Set Up Board mode.
