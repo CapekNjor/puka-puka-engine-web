@@ -4,8 +4,8 @@ A web app for **Puka Puka Fight (hololive Dreams)** — a Dobutsu Shogi
 variant. Play directly (blue first, against the engine or 2 players),
 pick challenge stages 1–50, Freeplay 3×4 / 4×4, or set up your own board,
 then click **Solve** and the engine gives you the best move with its score,
-mate, and PV. The look is deliberately simple: a **dark theme with one
-muted purple accent**, plain text buttons and labels, no emoji in the
+mate, and PV. The look is deliberately simple: a **dark blue theme with one
+dark blue accent**, plain text buttons and labels, no emoji in the
 chrome — the pieces themselves are the 4 logo designs Capek sent,
 traced to clean SVG (bold filled whale with white belly cutouts, turtle
 and dolphin silhouettes, bold crown with a white diamond cutout and two
@@ -14,8 +14,8 @@ near-white in dark mode, so they stay readable on both themes). Gold
 Turtle is the same turtle logo on a gold-tinted cell, with a white glow
 + a gold accent glow. Each board piece also shows small square dots
 around it for its move set, arranged on a square frame (corners + edge
-midpoints, never on a circle): Leader 4 dots (up/right/down/left, no
-diagonals), Whale 4 diagonal dots, Dolphin 4 orthogonal dots, Turtle
+midpoints, never on a circle): Leader 8 dots (every direction), Whale 4
+diagonal dots, Dolphin 4 orthogonal dots, Turtle
 Green 1 dot forward, Turtle Gold 6 dots (all except the backward
 diagonals) — mirrored for Rival, whose forward is left. The Light button at the top right
 switches to the light theme, and the choice is saved in the browser.

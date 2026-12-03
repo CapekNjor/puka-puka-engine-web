@@ -5,33 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PukaEngine — Puka Puka Fight Solver</title>
 <style>
-  /* One muted palette, both themes: lavender-grey neutrals + a single
-     desaturated purple accent. Blue (You) and red (Rival) are only
+  /* One muted palette, both themes: blue-grey neutrals + a single
+     dark blue accent. Blue (You) and red (Rival) are only
      low-saturation tints of that same palette — no bright, clashing
      colours anywhere. */
   :root {
-    --bg: #f4f2f8; --card: #fdfcfe; --text: #2b2738; --muted: #6e6880; --muted2: #4c4763;
-    --border: #e3deee; --input-border: #d5cee6; --input-bg: #fdfcfe;
-    --cell-bg: #f8f7fb; --cell-border: #e3deee;
+    --bg: #eef2f7; --card: #fbfdff; --text: #1e2a3a; --muted: #5d6b7d; --muted2: #37455c;
+    --border: #dde4ee; --input-border: #c3d0e4; --input-bg: #fbfdff;
+    --cell-bg: #f7f9fc; --cell-border: #dde4ee;
     --you-bg: #e3e6f0; --you-border: #aab2cc; --you-soft: #eef0f7; --you-ink: #44507e;
     --rival-bg: #f0e3e3; --rival-border: #c9a9a9; --rival-soft: #f7eeee; --rival-ink: #7d4a4a;
     --gold-bg: #f3ead3; --gold-border: #d3bd8a;
-    --accent-soft: #ece7fb;
-    --log-bg: #f8f7fb;
-    --accent: #7a5fd0; --accent-ink: #fff;
-    --shadow: 0 1px 2px rgba(40, 25, 90, .05), 0 6px 18px rgba(40, 25, 90, .05);
+    --accent-soft: #dbe7f7;
+    --log-bg: #f7f9fc;
+    --accent: #2563eb; --accent-ink: #fff;
+    --shadow: 0 1px 2px rgba(15, 35, 70, .05), 0 6px 18px rgba(15, 35, 70, .05);
     color-scheme: light;
   }
   [data-theme="dark"] {
-    --bg: #14101f; --card: #1c1729; --text: #e6e2f0; --muted: #9d94b8; --muted2: #c4bde0;
-    --border: #2d2547; --input-border: #3d3270; --input-bg: #221b38;
-    --cell-bg: #1a1429; --cell-border: #2e2454;
-    --you-bg: #252b45; --you-border: #4a5478; --you-soft: #1f2438; --you-ink: #a8b2d8;
+    --bg: #0d1526; --card: #131f33; --text: #e2e8f5; --muted: #8fa0bd; --muted2: #b9c6de;
+    --border: #24334f; --input-border: #2f4a75; --input-bg: #182642;
+    --cell-bg: #111d33; --cell-border: #26344f;
+    --you-bg: #1e2a4a; --you-border: #3d5578; --you-soft: #16233c; --you-ink: #a8b2d8;
     --rival-bg: #3d262b; --rival-border: #6e4448; --rival-soft: #2e1d21; --rival-ink: #d8a8a8;
     --gold-bg: #33291a; --gold-border: #6b5a33;
-    --accent-soft: #2a2145;
-    --log-bg: #171226;
-    --accent: #9d86e8; --accent-ink: #1a1429;
+    --accent-soft: #1a2c4a;
+    --log-bg: #0f1a2e;
+    --accent: #5b9bf5; --accent-ink: #0d1526;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
     color-scheme: dark;
   }
@@ -455,9 +455,9 @@ function render() {
         cell.dataset.piece = String(t);
         // Move-set indicator dots around the piece: [dr, dc] in You's
         // frame (forward = right, dc +1); mirrored for Rival (dc -1).
-        // Leader: 4 orthogonal (square, no diagonals, as requested); Whale: 4 diagonals; Dolphin: 4 orthogonal;
+        // Leader: all 8 (square frame); Whale: 4 diagonals; Dolphin: 4 orthogonal;
         // Turtle Green: 1 forward; Turtle Gold: 6, all except backward diagonals.
-        const DIRS = { 1: 'n e s w', 2: 'nw ne sw se', 3: 'n e s w', 4: 'e', 5: 'n ne e s se w' };
+        const DIRS = { 1: 'nw n ne w e sw s se', 2: 'nw ne sw se', 3: 'n e s w', 4: 'e', 5: 'n ne e s se w' };
         const POS = { nw: [-1, -1], n: [-1, 0], ne: [-1, 1], w: [0, -1], e: [0, 1], sw: [1, -1], s: [1, 0], se: [1, 1] };
         for (const name of DIRS[t].split(' ')) {
           const [dr, dc] = POS[name];
