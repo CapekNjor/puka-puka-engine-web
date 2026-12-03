@@ -105,9 +105,11 @@
   .mdot.e { top: 50%; left: 88%; } .mdot.se { top: 88%; left: 88%; }
   .mdot.s { top: 88%; left: 50%; } .mdot.sw { top: 88%; left: 12%; }
   .mdot.w { top: 50%; left: 12%; } .mdot.nw { top: 12%; left: 12%; }
-  .handrow svg { width: 18px; height: 18px; vertical-align: -3px; }
   .legend { font-size: 12px; color: var(--muted); }
   .hands { font-size: 14px; }
+  /* Edit-mode hand summary (handStr) uses bare icons — size them like
+     the play-mode hand chips, or they render at default SVG size. */
+  #hands svg { width: 24px; height: 24px; vertical-align: -5px; color: var(--text); }
   .hands b.you { color: var(--you-ink); } .hands b.rival { color: var(--rival-ink); }
   .handchip { font-size: 15px; font-weight: 600; padding: 6px 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .handchip.you { border-color: var(--you-border); background: var(--you-soft); color: var(--you-ink); }
@@ -138,6 +140,7 @@
   .handrow.active { background: var(--accent-soft); }
   .handrow .lbl { min-width: 74px; font-size: 13px; color: var(--muted2); }
   .handrow button { padding: 4px 9px; font-size: 14px; }
+  .handrow .mid { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 56px; }
   .warn { color: var(--rival-ink); font-size: 13px; font-weight: 600; }
   .ok { color: var(--muted2); font-size: 13px; }
   .result { font-size: 15px; }
@@ -145,6 +148,15 @@
   .result .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
   .muted { color: var(--muted); font-size: 12px; }
   .movelog { font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1.7; max-height: 130px; overflow: auto; background: var(--log-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  /* Hint guide line: glowing animated line from the hinted piece to its
+     target square, drawn on an overlay over the board card. */
+  #boardCard { position: relative; }
+  #hintGuide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  #hintGuide .guide-glow { stroke: var(--accent); stroke-width: 10; opacity: .28; fill: none; stroke-linecap: round; }
+  #hintGuide .guide-flow { stroke: var(--accent); stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 10 14; animation: hintDash .6s linear infinite; }
+  #hintGuide .guide-ring { stroke: var(--accent); stroke-width: 2.5; fill: none; opacity: .9; }
+  #hintGuide marker path { fill: var(--accent); }
+  @keyframes hintDash { to { stroke-dashoffset: -24; } }
   .ghost { position: fixed; left: 0; top: 0; font-size: 28px; font-weight: 700; line-height: 1; pointer-events: none; z-index: 99; transform: translate(-50%, -60%); display: none; }
   details { font-size: 13px; line-height: 1.55; }
   details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
@@ -167,7 +179,7 @@
     <button id="modeEditBtn" type="button">Set Up Board</button>
   </div>
 
-  <div class="card">
+  <div class="card" id="boardCard">
     <h2>Stage Challenge</h2>
     <div class="stage-nav">
       <button id="prevStage" type="button">‹</button>
@@ -213,6 +225,7 @@
       <button id="copyFenBtn" type="button">Copy FEN</button>
       <button id="flipBtn" type="button" title="Flip the board 180° (mirror view) — for reading the position when playing as 2nd move / Red">Flip board</button>
     </div>
+    <svg id="hintGuide" aria-hidden="true"></svg>
   </div>
 
   <div class="card" id="playCard">
@@ -553,6 +566,7 @@ function render() {
   $('sideSelect').value = String(pos.side);
   if (mode === 'edit') renderHandEditor();
   renderDetector();
+  drawHintGuide();
 }
 
 function renderDetector() {
@@ -591,6 +605,7 @@ function renderHandEditor() {
       minus.type = 'button'; minus.textContent = '−';
       minus.addEventListener('click', () => setHand(side, t, -1));
       const mid = document.createElement('span');
+      mid.className = 'mid';
       mid.innerHTML = ICON[t] + ' × ' + pos.hand[side][t];
       const plus = document.createElement('button');
       plus.type = 'button'; plus.textContent = '+';
@@ -823,6 +838,49 @@ function hintMove() {
     } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
     render();
   }, 30);
+}
+
+// --- Hint guide line: glowing animated line from the hinted piece to
+// its target square, with an arrowhead at the target end so the direction
+// (origin vs destination) is unmistakable. For a drop hint the line starts
+// at the suggested hand chip. Defensive: the DOM shim in tests has no
+// getBoundingClientRect, so anything missing just clears the line.
+function drawHintGuide() {
+  let svg;
+  try { svg = $('hintGuide'); } catch (e) { return; }
+  if (!svg) return;
+  try {
+    if (!hint) { svg.innerHTML = ''; return; }
+    const card = $('boardCard');
+    if (!card || typeof card.getBoundingClientRect !== 'function') { svg.innerHTML = ''; return; }
+    const cardRect = card.getBoundingClientRect();
+    if (!cardRect || cardRect.width < 10) { svg.innerHTML = ''; return; }
+    const tc = boardEl.children[hint.tr * pos.cols + hint.tc];
+    let oc = null;
+    if (hint.isDrop) {
+      try { oc = handsEl.querySelector('[data-hand="' + pos.side + ':' + hint.piece + '"]'); } catch (e) { oc = null; }
+    } else {
+      oc = boardEl.children[hint.fr * pos.cols + hint.fc];
+    }
+    if (!tc || !oc || typeof tc.getBoundingClientRect !== 'function' || typeof oc.getBoundingClientRect !== 'function') { svg.innerHTML = ''; return; }
+    const centre = el => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - cardRect.left, y: r.top + r.height / 2 - cardRect.top, w: r.width, h: r.height };
+    };
+    const o = centre(oc), t = centre(tc);
+    const dx = t.x - o.x, dy = t.y - o.y, len = Math.hypot(dx, dy);
+    if (!len || len < 4) { svg.innerHTML = ''; return; }
+    const ux = dx / len, uy = dy / len;
+    const r0 = Math.min(o.w, o.h) * 0.38, r1 = Math.min(t.w, t.h) * 0.38;
+    const x1 = (o.x + ux * r0).toFixed(1), y1 = (o.y + uy * r0).toFixed(1);
+    const x2 = (t.x - ux * r1).toFixed(1), y2 = (t.y - uy * r1).toFixed(1);
+    svg.setAttribute('viewBox', '0 0 ' + cardRect.width.toFixed(0) + ' ' + cardRect.height.toFixed(0));
+    svg.innerHTML =
+      '<defs><marker id="hintArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>' +
+      '<circle class="guide-ring" cx="' + x1 + '" cy="' + y1 + '" r="8"/>' +
+      '<line class="guide-glow" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' +
+      '<line class="guide-flow" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" marker-end="url(#hintArrow)"/>';
+  } catch (e) { try { svg.innerHTML = ''; } catch (e2) {} }
 }
 
 // --- Play mode: tap & drag input ---
@@ -1065,6 +1123,7 @@ $('modeEditBtn').addEventListener('click', () => setMode('edit'));
 $('startBtn').addEventListener('click', startGame);
 $('rematchBtn').addEventListener('click', startGame);
 $('hintBtn').addEventListener('click', hintMove);
+window.addEventListener('resize', () => { if (hint) drawHintGuide(); });
 $('skipBtn').addEventListener('click', skipMove);
 $('oppSelect').addEventListener('change', () => { opponent = $('oppSelect').value; });
 $('themeBtn').addEventListener('click', () => {

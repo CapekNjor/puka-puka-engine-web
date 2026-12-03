@@ -83,7 +83,10 @@ python3 -m http.server 8000
    gentle glow, and the hinted piece pulses slightly (a small scale
    animation) so the suggestion is easy to spot. A short blip plays when
    you press Engine hint, and a soft chime when the answer is found (both
-   follow the Sound on/off toggle).
+   follow the Sound on/off toggle). A glowing animated guide line also
+   runs from the hinted piece to its target square, with an arrowhead at
+   the target end and a ring at the origin, so the direction is clear —
+   for a drop hint the line starts at the suggested hand chip.
    If the hint is a drop from hand, the matching hand chip glows too —
    tap that hand piece, then the target square. The Hint button sits
    at the bottom right of the board (no longer in the Play card) so it is
