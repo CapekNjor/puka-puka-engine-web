@@ -6,9 +6,15 @@ pick challenge stages 1–50, Freeplay 3×4 / 4×4, or set up your own board,
 then click **Solve** and the engine gives you the best move with its score,
 mate, and PV. The look is deliberately simple: a **dark theme with one
 muted purple accent**, plain text buttons, no emoji anywhere — pieces
-are minimalist one-colour SVG icons (crown = Leader, whale = Whale,
-dolphin = Dolphin, turtle = Turtle; Gold Turtle is the same turtle icon
-on a muted gold tint), tinted in each side's muted ink. The Light button at the top right
+are flat 2D coloured SVG icons copying the original emoji designs
+(gold crown = Leader, grey-blue whale = Whale, blue dolphin = Dolphin,
+green turtle = Turtle; Gold Turtle has a gold shell), with one simple
+soft shadow and no heavy texture. The same icon is used for both sides;
+the cell tint shows the side. Each board piece also shows small dots
+around it for its move set: Leader 8 dots (every direction), Whale 4
+diagonal dots, Dolphin 4 orthogonal dots, Turtle Green 1 dot forward,
+Turtle Gold 6 dots (all except the backward diagonals) — mirrored for
+Rival, whose forward is left. The Light button at the top right
 switches to the light theme, and the choice is saved in the browser.
 Blue (You) and red (Rival) appear only as low-saturation tints of the
 same palette, so nothing clashes.
@@ -162,7 +168,7 @@ Tested with Node before publishing (test scripts are in
   the same time cap.)
 - **Freeplay 51/52 perft matches** with an independent Python move-gen
   (depths 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 86/86 passing**: stage load, solve, play a move, undo,
+- **UI smoke test 92/92 passing**: stage load, solve, play a move, undo,
   Leader-doubling prevention, board size change, Solve blocked on an
   invalid board, plus the blue turn banner in Play mode, night mode
   toggle, 52 stage options (including Freeplay 3×4 & 4×4), sound toggle,
@@ -177,7 +183,8 @@ Tested with Node before publishing (test scripts are in
   the symmetrical setup palette (4 You / 4 Rival / Erase + Erase all
   in equal halves, Erase all clearing the board and Undo restoring it),
   the Flip button's soft blue-normal / red-flipped tint, and the
-  no-emoji simple UI (pieces as minimalist SVG icons, not letters).
+  no-emoji simple UI (pieces as flat 2D coloured icons, not letters),
+  plus the move-set indicator dots on board pieces.
 - **Detector tests passing** (`test_detector.js`): 50/50 challenge
   stages detected exactly; 1 changed cell → correct closest candidate
   with diff 1; hands don't affect the result; Freeplay 51–52 and an empty
