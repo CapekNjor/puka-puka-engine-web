@@ -6,14 +6,17 @@ pick challenge stages 1–50, Freeplay 3×4 / 4×4, or set up your own board,
 then click **Solve** and the engine gives you the best move with its score,
 mate, and PV. The look is deliberately simple: a **dark theme with one
 muted purple accent**, plain text buttons and labels, no emoji in the
-chrome — but the pieces themselves are the original emoji, exactly like
-holodori.best (👑 Leader, 🐋 Whale, 🐬 Dolphin, 🐢 Turtle; Gold Turtle
-is the same turtle emoji on a gold-tinted cell). The same emoji is used
-for both sides; the cell tint shows the side. Each board piece also
-shows small dots around it for its move set: Leader 8 dots (every
-direction), Whale 4 diagonal dots, Dolphin 4 orthogonal dots, Turtle
-Green 1 dot forward, Turtle Gold 6 dots (all except the backward
-diagonals) — mirrored for Rival, whose forward is left. The Light button at the top right
+chrome — the pieces themselves are the 4 logo designs Capek sent,
+traced to clean SVG (whale line art with the "BIGWHALE" text cropped
+out, turtle and dolphin silhouettes, crown inverted from white-on-black),
+all in one neutral colour (near-black in light mode, near-white in dark
+mode, so they stay readable on both themes). Gold Turtle is the same
+turtle logo on a gold-tinted cell, with a white glow + a gold accent
+glow. Each board piece also shows small dots around it for its move set:
+Leader 4 dots in a square (up/right/down/left, no diagonals), Whale 4
+diagonal dots, Dolphin 4 orthogonal dots, Turtle Green 1 dot forward,
+Turtle Gold 6 dots (all except the backward diagonals) — mirrored for
+Rival, whose forward is left. The Light button at the top right
 switches to the light theme, and the choice is saved in the browser.
 Blue (You) and red (Rival) appear only as low-saturation tints of the
 same palette, so nothing clashes.
@@ -182,7 +185,7 @@ Tested with Node before publishing (test scripts are in
   the symmetrical setup palette (4 You / 4 Rival / Erase + Erase all
   in equal halves, Erase all clearing the board and Undo restoring it),
   the Flip button's soft blue-normal / red-flipped tint, and the
-  no-emoji simple UI (pieces as the original emoji, not letters),
+  no-emoji simple UI (pieces as the sent logo designs, not letters),
   plus the move-set indicator dots on board pieces.
 - **Detector tests passing** (`test_detector.js`): 50/50 challenge
   stages detected exactly; 1 changed cell → correct closest candidate
