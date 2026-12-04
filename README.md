@@ -52,12 +52,12 @@ python3 -m http.server 8000
 
 ## How to use
 
-1. **Stage:** pick Stage 1–50 from the dropdown (or the ‹ › buttons). The
-   board and both sides' hands show up immediately. Stages 18–20, 33–35,
-   48–50 have 4×4 boards, the rest are 3×4. At the end of the list there
-   are **Freeplay 3×4** and **Freeplay 4×4** — the standard Free Play
+1. **Stage:** pick a stage from the dropdown (or the ‹ › buttons). The
+   board and both sides' hands show up immediately. **Freeplay 3×4** and
+   **Freeplay 4×4** sit at the top of the list — the standard Free Play
    starting positions (from holodori.best/tools/puka), no pieces in hand,
-   blue moves first.
+   blue moves first — followed by Stage 1–50. Stages 18–20, 33–35,
+   48–50 have 4×4 boards, the rest are 3×4.
 2. **Play (Play mode, default):** the turn banner above the board is
    always clear — **Blue moves first, Red second**. Tap your piece:
    dots appear on every square it can go to — only legal moves for
@@ -178,14 +178,16 @@ Tested with Node before publishing (test scripts are in
   the same time cap.)
 - **Freeplay 51/52 perft matches** with an independent Python move-gen
   (depths 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 92/92 passing**: stage load, solve, play a move, undo,
+- **UI smoke test 95/95 passing**: stage load, solve, play a move, undo,
   Leader-doubling prevention, board size change, Solve blocked on an
   invalid board, plus the blue turn banner in Play mode, night mode
-  toggle, 52 stage options (including Freeplay 3×4 & 4×4), sound toggle,
-  and the Stage Detector panel (exact match on Stage 1; closest candidate
-  after moving the Leader), board mirror on/off, no Try-column lines, the
-  hint outline (including a drop hint outlining the hand chip — Stage 4,
-  `D@d1`), the hint button sitting under the board in Play mode only,
+  toggle, 52 stage options (Freeplay 3×4 & 4×4 first, then Stage 1–50),
+  sound toggle, and the Stage Detector panel (exact match on Stage 1;
+  closest candidate after moving the Leader), board mirror on/off,
+  no Try-column lines, the hint outline (including a drop hint outlining
+  the hand chip — Stage 4, `D@d1`), the hint guide line following the
+  board flip (stage 1 hint a2→b3, checked unflipped and flipped),
+  the hint button sitting under the board in Play mode only,
   the default opponent being 2 Players (no engine reply after a Blue
   move), Skip move passing the turn (and undoing cleanly), the
   hand of the side to move tinted, and the live win estimate

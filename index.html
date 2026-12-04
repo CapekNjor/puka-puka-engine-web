@@ -855,12 +855,20 @@ function drawHintGuide() {
     if (!card || typeof card.getBoundingClientRect !== 'function') { svg.innerHTML = ''; return; }
     const cardRect = card.getBoundingClientRect();
     if (!cardRect || cardRect.width < 10) { svg.innerHTML = ''; return; }
-    const tc = boardEl.children[hint.tr * pos.cols + hint.tc];
+    // Board children are in DISPLAY order: when the board is flipped the
+    // logical square (r, c) sits at display index (rows-1-r, cols-1-c).
+    // Without this mapping the guide line points at the unflipped squares.
+    const cellAt = (r, c) => {
+      const dr = flipped ? pos.rows - 1 - r : r;
+      const dc = flipped ? pos.cols - 1 - c : c;
+      return boardEl.children[dr * pos.cols + dc];
+    };
+    const tc = cellAt(hint.tr, hint.tc);
     let oc = null;
     if (hint.isDrop) {
       try { oc = handsEl.querySelector('[data-hand="' + pos.side + ':' + hint.piece + '"]'); } catch (e) { oc = null; }
     } else {
-      oc = boardEl.children[hint.fr * pos.cols + hint.fc];
+      oc = cellAt(hint.fr, hint.fc);
     }
     if (!tc || !oc || typeof tc.getBoundingClientRect !== 'function' || typeof oc.getBoundingClientRect !== 'function') { svg.innerHTML = ''; return; }
     const centre = el => {
@@ -1078,12 +1086,15 @@ function playBest() {
 
 // stage picker
 const stageSel = $('stageSelect');
-for (const st of E.STAGES) {
+const addStageOpt = st => {
   const o = document.createElement('option');
   o.value = String(st.n);
   o.textContent = st.name ? st.name : ('Stage ' + st.n + (st.rows === 4 ? ' (4×4)' : ' (3×4)'));
   stageSel.appendChild(o);
-}
+};
+// Freeplay stages first, so they sit at the top of the menu (no scrolling).
+E.STAGES.filter(st => st.n > 50).forEach(addStageOpt);
+E.STAGES.filter(st => st.n <= 50).forEach(addStageOpt);
 stageSel.addEventListener('change', () => loadStage(parseInt(stageSel.value, 10)));
 $('prevStage').addEventListener('click', () => { const n = stageNo || 1; loadStage(n <= 1 ? E.STAGES.length : n - 1); });
 $('nextStage').addEventListener('click', () => { const n = stageNo || E.STAGES.length; loadStage(n >= E.STAGES.length ? 1 : n + 1); });
