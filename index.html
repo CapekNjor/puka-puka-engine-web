@@ -148,7 +148,22 @@
      means the normal view, a soft red tint means flipped. */
   #flipBtn { background: var(--you-soft); border-color: var(--you-border); color: var(--you-ink); font-weight: 600; }
   #flipBtn.flipped { background: var(--rival-soft); border-color: var(--rival-border); color: var(--rival-ink); }
-  .handrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; border-radius: 10px; padding: 4px 8px; }
+  .handrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; border-radius: 10px; padding: 4px 8px; min-height: 48px; }
+  /* Hand editor (Set Up mode): one tidy 3-column grid per side, each
+     piece in its own cell with the count on top and − / + below, so
+     nothing wraps mid-group and the buttons stay comfortable to tap. */
+  .handedit { margin-top: 16px; }
+  .handedit-lbl { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .handedit-lbl.you { color: var(--you-ink); }
+  .handedit-lbl.rival { color: var(--rival-ink); }
+  .handedit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .handedit-cell { border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+  .handedit-cell.you { background: var(--you-soft); border-color: var(--you-border); }
+  .handedit-cell.rival { background: var(--rival-soft); border-color: var(--rival-border); }
+  .handedit-mid { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; min-height: 32px; }
+  .handedit-mid svg { width: 24px; height: 24px; color: var(--text); }
+  .handedit-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .handedit-btns button { flex: 1; min-height: 44px; min-width: 0; padding: 4px 0; font-size: 16px; }
   /* Hand of the side to move: a soft accent tint, no glow. */
   .handrow.active { background: var(--accent-soft); }
   .handrow .lbl { min-width: 72px; font-size: 13px; color: var(--muted2); }
@@ -643,25 +658,38 @@ function renderHandEditor() {
   const el = $('handEditor');
   el.innerHTML = '';
   for (const side of [E.YOU, E.RIVAL]) {
-    const row = document.createElement('div');
-    row.className = 'handrow';
-    const lbl = document.createElement('span');
-    lbl.className = 'lbl';
-    lbl.textContent = side === E.YOU ? 'Your hand:' : 'Rival hand:';
-    row.appendChild(lbl);
+    const block = document.createElement('div');
+    block.className = 'handedit';
+    const lbl = document.createElement('div');
+    lbl.className = 'handedit-lbl ' + (side === E.YOU ? 'you' : 'rival');
+    lbl.textContent = side === E.YOU ? 'Your hand' : 'Rival hand';
+    block.appendChild(lbl);
+    const grid = document.createElement('div');
+    grid.className = 'handedit-grid';
     for (let t = E.WHALE; t <= E.TURTLE; t++) {
+      const cell = document.createElement('div');
+      cell.className = 'handedit-cell ' + (side === E.YOU ? 'you' : 'rival');
+      const mid = document.createElement('div');
+      mid.className = 'handedit-mid';
+      mid.innerHTML = ICON[t] + ' × ' + pos.hand[side][t];
+      const btns = document.createElement('div');
+      btns.className = 'handedit-btns';
       const minus = document.createElement('button');
       minus.type = 'button'; minus.textContent = '−';
+      minus.title = 'Remove one ' + NAME[t];
+      minus.setAttribute('aria-label', 'Remove one ' + NAME[t] + (side === E.YOU ? ' from your hand' : ' from rival hand'));
       minus.addEventListener('click', () => setHand(side, t, -1));
-      const mid = document.createElement('span');
-      mid.className = 'mid';
-      mid.innerHTML = ICON[t] + ' × ' + pos.hand[side][t];
       const plus = document.createElement('button');
       plus.type = 'button'; plus.textContent = '+';
+      plus.title = 'Add one ' + NAME[t];
+      plus.setAttribute('aria-label', 'Add one ' + NAME[t] + (side === E.YOU ? ' to your hand' : ' to rival hand'));
       plus.addEventListener('click', () => setHand(side, t, 1));
-      row.appendChild(minus); row.appendChild(mid); row.appendChild(plus);
+      btns.appendChild(minus); btns.appendChild(plus);
+      cell.appendChild(mid); cell.appendChild(btns);
+      grid.appendChild(cell);
     }
-    el.appendChild(row);
+    block.appendChild(grid);
+    el.appendChild(block);
   }
 }
 
@@ -1212,9 +1240,10 @@ $('flipBtn').addEventListener('click', () => {
 initTheme();
 initSound();
 initFlip();
-resetPlayState();
 renderPalette();
-render();
+// Default stage on load is Stage 1. Freeplay sits first in the menu list
+// (no scrolling to reach it), but it is not the selected default.
+loadStage(1);
 </script>
 </body>
 </html>
