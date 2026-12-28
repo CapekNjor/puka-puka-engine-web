@@ -103,7 +103,7 @@
      where it can move (mirrored for Rival, whose forward is left).
      Leader 8 dots, Whale 4 diagonal, Dolphin 4 orthogonal,
      Turtle Green 1 forward, Turtle Gold 6 (all except backward diagonals). */
-  .cell .mdot { position: absolute; width: 5px; height: 5px; border-radius: 0; transform: translate(-50%,-50%); pointer-events: none; }
+  .cell .mdot { position: absolute; width: 3.4px; height: 3.4px; border-radius: 0; transform: translate(-50%,-50%); pointer-events: none; }
   .cell.you .mdot { background: var(--you-ink); }
   .cell.rival .mdot { background: var(--rival-ink); }
   .mdot.n { top: 12%; left: 50%; } .mdot.ne { top: 12%; left: 88%; }
@@ -541,10 +541,13 @@ function render() {
         cell.innerHTML = ICON[t];
         cell.dataset.piece = String(t);
         // Move-set indicator dots around the piece (DOT_DIRS is in You's
-        // frame, forward = right; Rival mirrors the column).
+        // frame, forward = right). Dots mirror whenever forward points
+        // left on screen: Rival normally, You when the board is flipped
+        // (and Rival un-mirrors when flipped). Logos themselves never flip.
+        const forwardRight = (side === E.YOU) !== flipped;
         for (const name of DOT_DIRS[t].split(' ')) {
           const dot = document.createElement('span');
-          dot.className = 'mdot ' + (side === E.YOU ? name : DOT_MIRROR[name]);
+          dot.className = 'mdot ' + (forwardRight ? name : DOT_MIRROR[name]);
           cell.appendChild(dot);
         }
       }
