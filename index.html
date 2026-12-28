@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1526">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f7">
 <title>PukaEngine — Puka Puka Fight Solver</title>
 <style>
   /* One muted palette, both themes: blue-grey neutrals + a single
@@ -32,43 +34,46 @@
     --accent-soft: #1a2c4a;
     --log-bg: #0f1a2e;
     --accent: #5b9bf5; --accent-ink: #0d1526; --accent-glow: rgba(91, 155, 245, .8);
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .25);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 40px; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
   .headrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .headrow h1 { margin: 6px 0 2px; color: var(--text); font-weight: 800; letter-spacing: -.5px; }
-  h1 { font-size: 22px; margin: 6px 0 2px; }
-  #themeBtn, #soundBtn { font-size: 14px; padding: 6px 10px; white-space: nowrap; }
-  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: var(--shadow); }
-  .card h2 { font-size: 15px; margin: 0 0 10px; }
+  .headrow h1 { margin: 4px 0; color: var(--text); font-weight: 600; }
+  h1 { font-size: 22px; margin: 4px 0; line-height: 1.2; }
+  #themeBtn, #soundBtn { font-size: 14px; min-height: 40px; padding: 8px 12px; white-space: nowrap; }
+  .sub { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .row + .row { margin-top: 8px; }
   label { font-size: 13px; color: var(--muted2); }
-  select, button { font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); }
+  select, button { font-size: 15px; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); transition: background-color .14s cubic-bezier(.22,1,.36,1), color .14s cubic-bezier(.22,1,.36,1), border-color .14s cubic-bezier(.22,1,.36,1), transform .14s cubic-bezier(.22,1,.36,1); }
+  button:active:not(:disabled) { transform: scale(.98); }
+  button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button { cursor: pointer; }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
   button.primary:disabled { background: var(--accent); }
   button.danger { background: var(--input-bg); border-color: var(--rival-border); color: var(--rival-ink); }
-  .modetoggle { display: flex; gap: 8px; margin-bottom: 12px; }
-  .modetoggle button { flex: 1; font-size: 16px; padding: 11px 8px; font-weight: 600; }
+  .modetoggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .modetoggle button { flex: 1; font-size: 16px; min-height: 48px; padding: 12px 8px; font-weight: 600; }
   .modetoggle button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .turnbanner { font-size: 17px; font-weight: 700; text-align: center; padding: 10px 8px; border-radius: 10px; margin: 8px 0 4px; line-height: 1.3; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+  .turnbanner { font-size: 17px; font-weight: 600; text-align: center; padding: 12px 8px; border-radius: 12px; margin: 12px 0 4px; line-height: 1.3; border: 1px solid var(--border); background: var(--card); color: var(--text); }
   .turnbanner.tb-you { background: var(--you-soft); color: var(--you-ink); border-color: var(--you-border); }
   .turnbanner.tb-rival { background: var(--rival-soft); color: var(--rival-ink); border-color: var(--rival-border); }
   .turnbanner.tb-end { background: var(--accent-soft); color: var(--text); border-color: var(--input-border); }
   .turnbanner.tb-think { background: var(--gold-bg); color: var(--muted2); border-color: var(--gold-border); }
-  .turnsub { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .turnsub { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
   .stage-nav { display: flex; gap: 8px; align-items: center; }
   .stage-nav select { flex: 1; min-width: 0; }
-  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 6px; }
+  .stage-nav button { min-width: 44px; padding: 8px 0; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 8px; }
   .board.playing { user-select: none; -webkit-user-select: none; }
   .board.playing .cell { touch-action: none; }
-  .cell { position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--cell-border); background: var(--cell-bg); font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .cell { position: relative; aspect-ratio: 1; min-height: 0; border-radius: 10px; border: 1px solid var(--cell-border); background: var(--cell-bg); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
   .cell.you { background: var(--you-bg); border-color: var(--you-border); color: var(--you-ink); }
   .cell.rival { background: var(--rival-bg); border-color: var(--rival-border); color: var(--rival-ink); }
   .cell.gold { background: var(--gold-bg); border-color: var(--gold-border); }
@@ -78,12 +83,12 @@
   .cell.desttry { box-shadow: inset 0 0 0 2px var(--accent); }
   .cell.hintfrom { background: var(--accent-soft) !important; }
   .cell.hintto { box-shadow: inset 0 0 0 2px var(--accent); }
-  /* Hint (suggestion): soft accent outline + a gentle glow and a small
-     transform pulse, so the hinted piece and its target are easy to see. */
-  .cell.suggfrom, .cell.suggto { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); animation: hintGlow 1.4s ease-in-out infinite; }
+  /* Hint (suggestion): soft accent outline + a steady glow, and a small
+     transform pulse on the piece. The glow does not animate (animated
+     box-shadow repaints every frame); only the transform does. */
+  .cell.suggfrom, .cell.suggto { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); box-shadow: 0 0 12px 2px var(--accent-glow); }
   .cell.suggfrom svg { animation: hintPulse 1.4s ease-in-out infinite; }
-  .handchip.sugg { outline: 2px solid var(--accent); outline-offset: 1px; animation: hintGlow 1.4s ease-in-out infinite; }
-  @keyframes hintGlow { 0%, 100% { box-shadow: 0 0 8px 2px var(--accent-glow); } 50% { box-shadow: 0 0 18px 5px var(--accent-glow); } }
+  .handchip.sugg { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: 0 0 12px 2px var(--accent-glow); }
   @keyframes hintPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
   /* Piece logos: traced SVGs, one neutral colour (near-black in light
      mode, near-white in dark mode — var(--text) — so they stay readable
@@ -105,13 +110,21 @@
   .mdot.e { top: 50%; left: 88%; } .mdot.se { top: 88%; left: 88%; }
   .mdot.s { top: 88%; left: 50%; } .mdot.sw { top: 88%; left: 12%; }
   .mdot.w { top: 50%; left: 12%; } .mdot.nw { top: 12%; left: 12%; }
-  .legend { font-size: 12px; color: var(--muted); }
-  .hands { font-size: 14px; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+  /* Hint + win estimate keep a reserved line so the board does not jump
+     when text appears under it. */
+  .hintline { margin-top: 8px; font-size: 14px; line-height: 1.45; min-height: 20px; }
+  .winest { margin-top: 4px; font-size: 15px; font-weight: 600; min-height: 20px; font-variant-numeric: tabular-nums; }
+  .hintrow { justify-content: flex-end; margin-top: 8px; }
+  #hintBtn { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .statusline { margin-top: 8px; }
+  .hands { font-size: 14px; margin-top: 12px; }
   /* Edit-mode hand summary (handStr) uses bare icons — size them like
      the play-mode hand chips, or they render at default SVG size. */
   #hands svg { width: 24px; height: 24px; vertical-align: -5px; color: var(--text); }
   .hands b.you { color: var(--you-ink); } .hands b.rival { color: var(--rival-ink); }
-  .handchip { font-size: 15px; font-weight: 600; padding: 6px 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .handchip { font-size: 15px; font-weight: 600; min-height: 40px; padding: 8px 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .handchip.you { border-color: var(--you-border); background: var(--you-soft); color: var(--you-ink); }
   .handchip.rival { border-color: var(--rival-border); background: var(--rival-soft); color: var(--rival-ink); }
   .handchip.dim { opacity: .45; }
@@ -121,33 +134,33 @@
      Erase all (whole board + hands). Equal 48px targets, easy to tap
      and to remember: blue on top, red below, erase at the bottom. */
   .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .pal { font-size: 14px; padding: 10px 4px; min-height: 48px; }
+  .pal { font-size: 14px; padding: 8px 4px; min-height: 48px; }
   .pal.you { border-color: var(--you-border); background: var(--you-soft); color: var(--you-ink); }
   .pal.rival { border-color: var(--rival-border); background: var(--rival-soft); color: var(--rival-ink); }
-  .pal.active { outline: 2px solid var(--accent); outline-offset: -1px; font-weight: 700; }
+  .pal.active { outline: 2px solid var(--accent); outline-offset: -1px; font-weight: 600; }
   .pal.erase { grid-column: span 2; min-height: 44px; }
   .pal.eraseall { grid-column: span 2; min-height: 44px; border-color: var(--rival-border); color: var(--rival-ink); font-weight: 600; }
   /* Manual editor lives inside the board card, directly under the board,
      so in Set Up mode the palette is reachable without scrolling. */
-  .editor-inline { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .editor-inline { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
   .editor-inline h2 { font-size: 15px; margin: 0 0 8px; }
   /* Flip board state, kept muted like everything else: a soft blue tint
      means the normal view, a soft red tint means flipped. */
   #flipBtn { background: var(--you-soft); border-color: var(--you-border); color: var(--you-ink); font-weight: 600; }
   #flipBtn.flipped { background: var(--rival-soft); border-color: var(--rival-border); color: var(--rival-ink); }
-  .handrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; border-radius: 10px; padding: 3px 6px; }
+  .handrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; border-radius: 10px; padding: 4px 8px; }
   /* Hand of the side to move: a soft accent tint, no glow. */
   .handrow.active { background: var(--accent-soft); }
-  .handrow .lbl { min-width: 74px; font-size: 13px; color: var(--muted2); }
-  .handrow button { padding: 4px 9px; font-size: 14px; }
-  .handrow .mid { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 56px; }
+  .handrow .lbl { min-width: 72px; font-size: 13px; color: var(--muted2); }
+  .handrow button { min-height: 40px; min-width: 40px; padding: 4px 8px; font-size: 14px; }
+  .handrow .mid { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 56px; font-variant-numeric: tabular-nums; }
   .warn { color: var(--rival-ink); font-size: 13px; font-weight: 600; }
   .ok { color: var(--muted2); font-size: 13px; }
   .result { font-size: 15px; }
-  .result .best { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+  .result .best { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .result .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
   .muted { color: var(--muted); font-size: 12px; }
-  .movelog { font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1.7; max-height: 130px; overflow: auto; background: var(--log-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .movelog { font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; line-height: 1.6; max-height: 132px; overflow: auto; background: var(--log-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
   /* Hint guide line: glowing animated line from the hinted piece to its
      target square, drawn on an overlay over the board card. */
   #boardCard { position: relative; }
@@ -157,22 +170,31 @@
   #hintGuide .guide-ring { stroke: var(--accent); stroke-width: 2.5; fill: none; opacity: .9; }
   #hintGuide marker path { fill: var(--accent); }
   @keyframes hintDash { to { stroke-dashoffset: -24; } }
-  .ghost { position: fixed; left: 0; top: 0; font-size: 28px; font-weight: 700; line-height: 1; pointer-events: none; z-index: 99; transform: translate(-50%, -60%); display: none; }
+  .ghost { position: fixed; left: 0; top: 0; line-height: 1; pointer-events: none; z-index: 99; transform: translate(-50%, -60%); display: none; }
   details { font-size: 13px; line-height: 1.55; }
-  details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  details summary { cursor: pointer; font-weight: 600; font-size: 14px; min-height: 44px; padding: 12px 0; }
   table.rules { border-collapse: collapse; margin: 8px 0; }
-  table.rules td, table.rules th { border: 1px solid var(--border); padding: 5px 8px; text-align: left; font-size: 13px; }
-  .fen { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; color: var(--muted2); }
+  table.rules td, table.rules th { border: 1px solid var(--border); padding: 8px; text-align: left; font-size: 13px; }
+  .fen { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; color: var(--muted2); margin-top: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .cell.suggfrom svg, #hintGuide .guide-flow { animation: none; }
+    select, button { transition: none; }
+    button:active:not(:disabled) { transform: none; }
+  }
 </style>
 </head>
 <body>
+<!-- Pawn logos: the traced designs Capek sent, defined once as
+     symbols and referenced with <use> everywhere (board, hands,
+     palette, rules). Same artwork as before, not repeated. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo-1" viewBox="0 0 346 282"><path fill-rule="evenodd" d="M 57.0 274.1 C 60.7 271.1 77.4 262.6 86.5 259.1 C 115.1 248.2 140.6 244.5 179.8 245.3 C 211.6 245.9 231.3 249.3 255.5 258.2 C 269.9 263.5 292.0 274.3 290.8 275.5 C 290.6 275.7 286.6 274.5 282.0 272.9 C 265.0 266.8 244.2 262.2 216.5 258.3 C 200.4 256.1 147.8 255.7 131.0 257.8 C 105.0 261.0 82.3 265.9 66.5 271.8 C 53.6 276.6 54.2 276.4 57.0 274.1 Z M 54.9 243.1 C 52.8 240.9 52.0 239.2 52.0 236.6 C 52.0 230.8 55.7 227.8 70.1 222.1 C 127.9 199.2 208.8 198.0 268.5 219.0 C 289.0 226.3 293.5 229.5 293.3 236.8 C 293.2 239.5 292.4 241.1 290.1 243.2 C 286.0 246.9 283.0 246.7 274.5 242.7 C 243.6 227.9 191.2 220.1 148.5 224.0 C 119.5 226.6 98.3 231.6 73.8 241.6 C 67.9 244.0 61.9 246.0 60.5 246.0 C 58.9 246.0 56.7 244.8 54.9 243.1 Z M 59.2 209.8 C 58.2 207.4 52.8 195.4 47.2 183.0 C 41.7 170.6 30.2 145.2 21.6 126.5 C 13.1 107.8 6.8 93.4 7.6 94.5 C 8.4 95.6 13.4 103.0 18.7 111.0 C 35.5 136.4 47.9 149.2 62.4 156.4 C 97.4 173.6 136.0 144.9 158.3 85.0 C 163.5 71.1 168.4 52.5 170.4 39.0 C 170.9 35.7 170.7 35.4 166.8 33.5 C 157.1 28.7 156.3 14.4 165.4 8.5 C 168.9 6.2 176.0 6.3 180.0 8.6 C 187.7 13.1 189.2 24.1 183.0 30.5 C 181.2 32.3 178.7 34.1 177.4 34.4 C 174.7 35.1 174.7 34.4 178.7 53.0 C 189.4 102.4 215.2 143.9 243.8 157.6 C 256.9 164.0 270.7 163.2 285.0 155.3 C 300.4 146.9 312.2 134.4 329.2 108.5 C 340.1 92.1 340.6 91.4 339.2 95.0 C 337.4 99.5 316.4 145.1 302.8 174.0 C 295.3 189.7 288.1 205.1 286.7 208.3 C 284.4 213.4 283.8 214.0 282.2 213.1 C 275.5 209.5 252.9 202.6 237.8 199.6 C 195.1 190.9 140.6 191.8 99.3 202.0 C 89.8 204.3 72.0 209.9 62.8 213.5 C 61.6 214.0 60.7 213.1 59.2 209.8 Z M 181.5 164.8 C 185.9 157.6 189.7 151.3 189.8 150.8 C 190.2 149.9 173.9 123.0 173.0 123.0 C 172.6 123.0 157.7 147.2 156.2 150.2 C 155.9 151.0 172.1 178.0 173.0 178.0 C 173.3 178.0 177.1 172.1 181.5 164.8 Z M 72.5 149.7 C 62.5 146.4 48.7 134.9 37.5 120.5 C 28.8 109.3 28.8 109.1 38.1 116.6 C 56.6 131.5 70.3 133.5 80.9 122.9 C 88.4 115.5 91.4 104.9 91.5 86.2 C 91.5 74.5 91.7 73.2 92.8 75.9 C 95.5 82.6 99.0 98.6 99.9 108.3 C 101.3 123.1 98.7 146.4 95.3 149.2 C 93.2 150.9 77.4 151.3 72.5 149.7 Z M 253.8 150.3 C 250.8 149.8 250.2 148.5 247.4 136.5 C 244.1 122.6 245.7 97.5 250.9 81.5 L 252.8 75.5 L 252.9 83.0 C 253.0 87.1 253.7 93.9 254.4 98.0 C 260.1 129.5 280.2 138.2 304.4 119.7 C 308.2 116.9 312.3 113.8 313.4 113.0 L 315.5 111.5 L 313.6 114.5 C 306.6 125.6 293.8 138.7 284.9 143.8 C 276.2 148.7 261.9 151.7 253.8 150.3 Z M 109.3 136.8 C 111.0 129.9 110.6 105.7 108.6 95.5 C 106.7 85.4 102.9 72.3 100.0 65.4 C 98.9 62.9 98.4 61.0 98.8 61.2 C 100.9 62.0 137.0 106.6 136.5 107.7 C 135.1 111.6 123.7 127.2 117.7 133.6 C 109.6 142.3 107.7 143.0 109.3 136.8 Z M 227.8 133.1 C 221.5 126.2 211.3 111.7 209.5 106.9 C 209.1 105.9 212.3 101.5 218.7 93.9 C 224.1 87.6 232.5 77.6 237.4 71.7 C 242.3 65.8 246.5 61.1 246.6 61.3 C 246.8 61.4 245.0 67.6 242.6 75.0 C 236.4 94.3 234.7 105.7 235.2 125.2 C 235.4 133.9 235.5 141.0 235.4 141.0 C 235.3 141.0 231.9 137.4 227.8 133.1 Z M 88.3 58.5 C 84.1 56.7 81.6 51.9 82.5 47.3 C 83.8 40.1 91.9 36.0 97.9 39.6 C 105.6 44.2 105.0 56.1 96.8 58.9 C 92.9 60.3 92.2 60.2 88.3 58.5 Z M 248.4 59.0 C 240.7 55.9 239.8 43.9 247.0 39.7 C 251.7 36.9 256.7 37.5 260.6 41.4 C 263.4 44.2 264.0 45.6 264.0 49.0 C 264.0 52.4 263.4 53.8 260.6 56.6 C 257.1 60.1 253.1 60.9 248.4 59.0 Z"/></symbol><symbol id="logo-2" viewBox="0 0 313 194"><path fill-rule="evenodd" d="M 182.5 187.2 C 175.7 186.5 162.9 183.6 154.0 180.8 C 142.2 177.0 133.4 172.7 125.2 166.5 L 118.8 161.7 L 108.2 161.4 C 93.8 161.1 81.0 157.6 65.5 150.1 C 50.9 142.9 40.1 135.1 29.7 124.1 C 18.4 112.0 10.0 96.8 7.0 82.9 C 5.9 77.8 5.9 76.8 7.6 73.4 C 8.7 71.3 10.7 68.8 12.1 67.7 C 18.6 63.0 76.7 59.5 107.5 61.9 C 125.7 63.4 146.1 66.1 163.5 69.6 C 188.6 74.5 211.8 73.8 232.0 67.5 C 244.1 63.7 244.3 63.3 237.4 57.4 C 226.3 47.9 217.8 39.5 212.5 32.5 C 204.9 22.6 195.9 7.9 196.7 6.7 C 197.6 5.1 223.5 6.5 230.0 8.5 C 237.0 10.6 246.2 15.5 249.0 18.5 L 251.3 20.9 L 254.4 18.5 C 262.9 12.0 276.9 8.1 294.4 7.3 L 307.2 6.7 L 306.5 9.1 C 299.8 31.0 284.8 49.7 263.6 62.4 C 260.4 64.3 257.3 65.7 256.9 65.4 C 255.7 64.7 255.7 64.5 258.0 71.8 C 260.5 79.8 260.5 84.7 258.0 94.6 C 254.2 109.3 245.1 125.9 234.6 136.8 C 222.7 149.3 208.4 157.4 192.6 160.7 C 184.1 162.4 183.9 162.6 184.4 165.0 C 185.9 172.2 187.2 186.1 186.4 186.8 C 185.9 187.2 184.2 187.4 182.5 187.2 Z M 110.0 152.3 C 110.0 152.0 109.3 150.9 108.5 150.0 C 107.7 149.1 104.8 144.6 102.0 140.0 C 94.9 127.9 87.5 120.8 76.5 115.4 C 65.1 109.7 52.6 107.0 37.7 107.0 L 26.9 107.0 L 28.7 110.1 C 31.2 114.2 41.8 125.0 48.9 130.4 C 61.1 139.8 75.1 146.6 90.5 150.6 C 99.0 152.8 110.0 153.8 110.0 152.3 Z M 166.8 146.9 C 158.8 135.4 144.8 125.6 127.7 119.4 L 123.9 118.1 L 126.7 123.3 C 131.1 131.4 141.9 142.2 150.1 146.5 C 157.9 150.6 164.1 152.8 168.3 152.9 L 171.1 153.0 L 166.8 146.9 Z"/></symbol><symbol id="logo-3" viewBox="0 0 178 223"><path fill-rule="evenodd" d="M 132.7 213.1 C 131.7 211.0 127.8 205.7 123.9 201.4 C 120.0 197.0 115.7 191.2 114.4 188.3 C 111.9 183.1 111.4 182.7 105.0 181.5 C 103.1 181.1 97.8 179.2 93.3 177.4 C 87.1 174.8 83.7 174.0 79.1 174.0 C 75.7 174.0 73.0 173.6 73.0 173.0 C 73.0 172.5 74.3 170.6 75.9 168.7 C 82.2 161.6 95.0 157.2 106.0 158.5 C 111.6 159.2 121.2 163.0 125.5 166.3 C 127.5 167.8 127.4 168.0 122.8 172.7 C 120.1 175.4 118.0 177.9 118.0 178.3 C 118.0 179.5 126.1 179.1 132.3 177.6 C 138.9 176.0 138.7 175.9 141.4 184.9 C 143.4 191.8 143.4 198.2 141.4 205.1 C 139.8 210.6 136.4 217.0 135.1 217.0 C 134.7 217.0 133.6 215.3 132.7 213.1 Z M 126.0 174.7 C 126.0 174.4 129.1 171.1 132.9 167.3 C 143.8 156.2 149.0 143.6 149.0 128.5 C 149.0 102.6 132.4 80.7 106.1 72.0 C 88.1 66.0 70.8 67.1 54.2 75.2 C 44.4 80.0 33.5 89.7 24.5 101.7 C 13.9 115.8 11.5 117.4 7.4 112.9 C 5.6 110.9 5.6 110.8 7.9 106.7 C 15.8 92.7 16.0 92.1 16.0 84.5 C 16.0 71.2 21.0 59.9 31.4 49.4 C 41.8 39.1 57.2 31.3 72.2 28.8 C 78.6 27.7 80.4 26.9 86.5 22.2 C 104.4 8.6 125.7 3.1 139.0 8.7 L 142.5 10.2 L 140.0 11.2 C 125.7 16.8 120.6 24.0 124.1 33.8 C 124.8 35.8 127.7 38.8 132.7 42.6 C 148.2 54.2 157.2 64.5 164.0 78.3 C 169.8 90.2 172.0 99.9 172.0 113.9 C 172.0 127.5 169.9 136.6 164.3 147.2 C 158.1 159.1 145.2 170.4 135.0 172.9 C 128.3 174.6 126.0 175.0 126.0 174.7 Z M 83.3 97.0 C 77.8 95.8 66.6 91.1 61.0 87.5 L 56.5 84.7 L 59.9 83.3 C 66.5 80.6 75.6 78.7 82.7 78.6 C 89.5 78.6 90.1 78.7 93.2 81.6 C 97.8 86.0 104.6 89.7 111.0 91.4 L 116.5 92.8 L 111.5 95.1 C 105.9 97.6 90.9 98.6 83.3 97.0 Z M 38.0 73.3 C 40.5 70.1 40.1 68.4 36.9 68.8 C 34.2 69.1 32.0 71.5 32.0 74.2 C 32.0 76.9 35.5 76.4 38.0 73.3 Z"/></symbol><symbol id="logo-4" viewBox="0 0 246 146"><path fill-rule="evenodd" d="M 34.0 138.0 C 32.9 136.9 32.0 135.4 32.0 134.6 C 32.0 133.8 36.4 127.4 41.7 120.4 C 47.0 113.3 53.7 104.3 56.6 100.3 L 61.8 93.0 L 49.6 80.8 C 33.2 64.4 14.3 40.2 7.6 27.2 C 5.4 23.0 6.3 21.5 14.2 15.5 C 23.0 8.9 28.2 6.7 36.0 6.6 C 48.9 6.4 58.3 14.6 68.0 34.5 C 71.5 41.8 74.3 49.0 75.0 53.0 C 77.7 67.7 86.2 83.4 96.5 92.9 C 107.3 102.7 121.2 109.2 138.6 112.6 C 154.6 115.7 184.3 114.5 204.7 110.0 C 209.0 109.0 209.7 109.1 214.9 112.2 C 223.0 117.0 240.2 134.3 239.8 137.2 C 239.5 139.4 239.1 139.5 227.5 139.8 C 211.7 140.2 209.5 139.5 201.2 131.0 L 194.5 124.2 L 186.5 125.1 C 182.1 125.6 170.7 125.9 161.2 125.8 C 151.8 125.6 144.0 125.6 144.0 125.8 C 144.0 126.0 145.8 128.5 148.0 131.4 C 154.5 140.0 154.5 140.0 136.8 139.9 C 128.4 139.9 120.6 139.5 119.6 139.1 C 118.4 138.7 114.3 131.6 108.9 120.4 C 104.0 110.6 100.2 103.4 100.5 104.5 C 102.0 110.8 102.7 116.1 102.1 116.5 C 101.1 117.0 83.5 108.2 77.6 104.2 C 75.0 102.4 72.7 101.0 72.4 101.0 C 72.1 101.0 73.9 103.8 76.4 107.3 L 80.9 113.6 L 76.3 125.0 C 73.8 131.3 70.9 137.3 69.8 138.2 C 68.1 139.8 65.6 140.0 51.9 140.0 C 37.3 140.0 35.8 139.8 34.0 138.0 Z M 154.1 108.9 C 114.2 103.9 88.2 79.2 82.9 41.3 C 81.4 30.8 84.0 27.7 91.3 31.1 C 93.3 32.0 95.2 31.7 101.4 29.6 C 115.2 25.0 123.9 23.7 138.4 24.3 C 153.5 24.8 161.4 27.1 173.5 34.2 C 190.5 44.3 208.1 68.2 216.3 92.2 C 216.7 93.2 217.8 94.0 218.9 94.0 C 221.8 94.0 224.4 98.3 223.1 100.9 C 220.3 106.1 174.4 111.5 154.1 108.9 Z M 47.5 31.5 C 50.5 28.6 50.6 27.0 47.9 23.6 C 44.8 19.7 40.5 20.2 38.1 24.7 C 36.5 27.8 36.7 29.7 39.0 32.0 C 41.7 34.7 44.6 34.5 47.5 31.5 Z"/></symbol></defs></svg>
 <div class="wrap">
   <div class="headrow">
     <h1>PukaEngine</h1>
     <span><button id="soundBtn" type="button" title="Sound on / off">Sound on</button>
     <button id="themeBtn" type="button" title="Switch dark / light mode">Light</button></span>
   </div>
-  <p class="sub">Play Puka Puka Fight (hololive Dreams) — a Dobutsu Shogi variant. Runs 100% offline, no login, no uploads.</p>
+  <p class="sub">Play Puka Puka Fight (hololive Dreams), a Dobutsu Shogi variant. Works offline, no login.</p>
 
   <div class="modetoggle">
     <button id="modePlayBtn" type="button">Play</button>
@@ -188,7 +210,7 @@
     </div>
     <div id="turnBanner" class="turnbanner tb-you"></div>
     <p id="turnSub" class="turnsub"></p>
-    <div class="row" id="setupRow" style="margin-top:8px">
+    <div class="row mt8" id="setupRow">
       <label for="sizeSelect">Board size</label>
       <select id="sizeSelect">
         <option value="3">3 × 4</option>
@@ -202,22 +224,22 @@
     </div>
     <div id="board" class="board"></div>
     <div id="editorCard" class="editor-inline">
-      <h2>Manual editor — set up the board (not for playing)</h2>
-      <p class="muted" style="margin: 0 0 8px">Top row: your pieces &nbsp;·&nbsp; Bottom row: rival pieces — tap a piece, then tap a square.</p>
+      <h2>Manual editor</h2>
+      <p class="muted" style="margin: 0 0 8px">Top row your pieces, bottom row rival pieces. Tap a piece, then tap a square.</p>
       <div class="palette" id="palette"></div>
-      <p class="muted">Place pieces freely here — this is for setting up a position, not for playing. Pick a piece, then tap a square on the board. Tap the same square to empty it. Erase clears one square; Erase all clears the whole board and both hands (Undo brings it back). Placing a Leader moves that side's existing Leader (a Leader can't be doubled — that was a bug in the old solver).</p>
+      <p class="muted">Tap the same square again to empty it. Placing a Leader moves that side's Leader.</p>
       <div id="handEditor"></div>
     </div>
-    <div class="row" id="hintRow" style="justify-content: flex-end; margin-top: 6px">
+    <div class="row hintrow" id="hintRow">
       <button id="hintBtn" type="button" title="Always calculated at maximum strength (depth 10), separate from the opponent Strength setting">Engine hint</button>
     </div>
-    <div id="hint" style="margin-top: 6px; font-size: 14px"></div>
-    <div id="winEst" style="margin-top: 4px; font-size: 15px; font-weight: 700"></div>
+    <div id="hint" class="hintline"></div>
+    <div id="winEst" class="winest"></div>
     <div class="legend" id="boardLegend">Squares: a–d left–right, 1–4 top–bottom. Try column: rightmost for You, leftmost for Rival.</div>
-    <div class="hands" id="hands" style="margin-top:8px"></div>
-    <div id="status" style="margin-top:6px"></div>
-    <div class="fen" id="fen" style="margin-top:6px"></div>
-    <div class="row" style="margin-top:8px">
+    <div class="hands" id="hands"></div>
+    <div id="status" class="statusline"></div>
+    <div class="fen" id="fen"></div>
+    <div class="row mt12">
       <button id="undoBtn" type="button">Undo</button>
       <button id="skipBtn" type="button" title="Pass the turn without moving — the other side moves next">Skip move</button>
       <button id="clearBtn" type="button" class="danger">Clear board</button>
@@ -247,14 +269,14 @@
       <button id="startBtn" type="button" class="primary">Start Game</button>
       <button id="rematchBtn" type="button">Rematch</button>
     </div>
-    <div id="moveLog" class="movelog" style="margin-top:8px">No moves yet. Blue moves first.</div>
+    <div id="moveLog" class="movelog mt12">No moves yet. Blue moves first.</div>
   </div>
 
   <div class="card" id="detectorCard">
     <h2>Stage Detector</h2>
-    <div id="detectResult" style="margin-top:8px"></div>
-    <div id="detectCands" style="margin-top:8px"></div>
-    <p class="muted" style="margin-top:8px">Matched from the board only (hands don't count) against the Stage 1–50 library. Freeplay stages (51–52) are not included.</p>
+    <div id="detectResult" class="mt8"></div>
+    <div id="detectCands" class="mt8"></div>
+    <p class="muted mt8">Matched from the board only (hands don't count) against the Stage 1–50 library. Freeplay stages (51–52) are not included.</p>
   </div>
 
   <div class="card" id="solveCard">
@@ -269,7 +291,7 @@
       <button id="solveBtn" type="button" class="primary">Solve</button>
       <button id="playBtn" type="button" disabled>Play move</button>
     </div>
-    <div id="result" class="result" style="margin-top:10px"></div>
+    <div id="result" class="result mt12"></div>
   </div>
 
   <div class="card">
@@ -277,11 +299,11 @@
       <summary>Rules (summary)</summary>
       <table class="rules">
         <tr><th>Piece</th><th>Move (1 step)</th></tr>
-        <tr><td><svg viewBox="0 0 346 282" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 57.0 274.1 C 60.7 271.1 77.4 262.6 86.5 259.1 C 115.1 248.2 140.6 244.5 179.8 245.3 C 211.6 245.9 231.3 249.3 255.5 258.2 C 269.9 263.5 292.0 274.3 290.8 275.5 C 290.6 275.7 286.6 274.5 282.0 272.9 C 265.0 266.8 244.2 262.2 216.5 258.3 C 200.4 256.1 147.8 255.7 131.0 257.8 C 105.0 261.0 82.3 265.9 66.5 271.8 C 53.6 276.6 54.2 276.4 57.0 274.1 Z M 54.9 243.1 C 52.8 240.9 52.0 239.2 52.0 236.6 C 52.0 230.8 55.7 227.8 70.1 222.1 C 127.9 199.2 208.8 198.0 268.5 219.0 C 289.0 226.3 293.5 229.5 293.3 236.8 C 293.2 239.5 292.4 241.1 290.1 243.2 C 286.0 246.9 283.0 246.7 274.5 242.7 C 243.6 227.9 191.2 220.1 148.5 224.0 C 119.5 226.6 98.3 231.6 73.8 241.6 C 67.9 244.0 61.9 246.0 60.5 246.0 C 58.9 246.0 56.7 244.8 54.9 243.1 Z M 59.2 209.8 C 58.2 207.4 52.8 195.4 47.2 183.0 C 41.7 170.6 30.2 145.2 21.6 126.5 C 13.1 107.8 6.8 93.4 7.6 94.5 C 8.4 95.6 13.4 103.0 18.7 111.0 C 35.5 136.4 47.9 149.2 62.4 156.4 C 97.4 173.6 136.0 144.9 158.3 85.0 C 163.5 71.1 168.4 52.5 170.4 39.0 C 170.9 35.7 170.7 35.4 166.8 33.5 C 157.1 28.7 156.3 14.4 165.4 8.5 C 168.9 6.2 176.0 6.3 180.0 8.6 C 187.7 13.1 189.2 24.1 183.0 30.5 C 181.2 32.3 178.7 34.1 177.4 34.4 C 174.7 35.1 174.7 34.4 178.7 53.0 C 189.4 102.4 215.2 143.9 243.8 157.6 C 256.9 164.0 270.7 163.2 285.0 155.3 C 300.4 146.9 312.2 134.4 329.2 108.5 C 340.1 92.1 340.6 91.4 339.2 95.0 C 337.4 99.5 316.4 145.1 302.8 174.0 C 295.3 189.7 288.1 205.1 286.7 208.3 C 284.4 213.4 283.8 214.0 282.2 213.1 C 275.5 209.5 252.9 202.6 237.8 199.6 C 195.1 190.9 140.6 191.8 99.3 202.0 C 89.8 204.3 72.0 209.9 62.8 213.5 C 61.6 214.0 60.7 213.1 59.2 209.8 Z M 181.5 164.8 C 185.9 157.6 189.7 151.3 189.8 150.8 C 190.2 149.9 173.9 123.0 173.0 123.0 C 172.6 123.0 157.7 147.2 156.2 150.2 C 155.9 151.0 172.1 178.0 173.0 178.0 C 173.3 178.0 177.1 172.1 181.5 164.8 Z M 72.5 149.7 C 62.5 146.4 48.7 134.9 37.5 120.5 C 28.8 109.3 28.8 109.1 38.1 116.6 C 56.6 131.5 70.3 133.5 80.9 122.9 C 88.4 115.5 91.4 104.9 91.5 86.2 C 91.5 74.5 91.7 73.2 92.8 75.9 C 95.5 82.6 99.0 98.6 99.9 108.3 C 101.3 123.1 98.7 146.4 95.3 149.2 C 93.2 150.9 77.4 151.3 72.5 149.7 Z M 253.8 150.3 C 250.8 149.8 250.2 148.5 247.4 136.5 C 244.1 122.6 245.7 97.5 250.9 81.5 L 252.8 75.5 L 252.9 83.0 C 253.0 87.1 253.7 93.9 254.4 98.0 C 260.1 129.5 280.2 138.2 304.4 119.7 C 308.2 116.9 312.3 113.8 313.4 113.0 L 315.5 111.5 L 313.6 114.5 C 306.6 125.6 293.8 138.7 284.9 143.8 C 276.2 148.7 261.9 151.7 253.8 150.3 Z M 109.3 136.8 C 111.0 129.9 110.6 105.7 108.6 95.5 C 106.7 85.4 102.9 72.3 100.0 65.4 C 98.9 62.9 98.4 61.0 98.8 61.2 C 100.9 62.0 137.0 106.6 136.5 107.7 C 135.1 111.6 123.7 127.2 117.7 133.6 C 109.6 142.3 107.7 143.0 109.3 136.8 Z M 227.8 133.1 C 221.5 126.2 211.3 111.7 209.5 106.9 C 209.1 105.9 212.3 101.5 218.7 93.9 C 224.1 87.6 232.5 77.6 237.4 71.7 C 242.3 65.8 246.5 61.1 246.6 61.3 C 246.8 61.4 245.0 67.6 242.6 75.0 C 236.4 94.3 234.7 105.7 235.2 125.2 C 235.4 133.9 235.5 141.0 235.4 141.0 C 235.3 141.0 231.9 137.4 227.8 133.1 Z M 88.3 58.5 C 84.1 56.7 81.6 51.9 82.5 47.3 C 83.8 40.1 91.9 36.0 97.9 39.6 C 105.6 44.2 105.0 56.1 96.8 58.9 C 92.9 60.3 92.2 60.2 88.3 58.5 Z M 248.4 59.0 C 240.7 55.9 239.8 43.9 247.0 39.7 C 251.7 36.9 256.7 37.5 260.6 41.4 C 263.4 44.2 264.0 45.6 264.0 49.0 C 264.0 52.4 263.4 53.8 260.6 56.6 C 257.1 60.1 253.1 60.9 248.4 59.0 Z"/></svg> Leader</td><td>any direction</td></tr>
-        <tr><td><svg viewBox="0 0 313 194" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 182.5 187.2 C 175.7 186.5 162.9 183.6 154.0 180.8 C 142.2 177.0 133.4 172.7 125.2 166.5 L 118.8 161.7 L 108.2 161.4 C 93.8 161.1 81.0 157.6 65.5 150.1 C 50.9 142.9 40.1 135.1 29.7 124.1 C 18.4 112.0 10.0 96.8 7.0 82.9 C 5.9 77.8 5.9 76.8 7.6 73.4 C 8.7 71.3 10.7 68.8 12.1 67.7 C 18.6 63.0 76.7 59.5 107.5 61.9 C 125.7 63.4 146.1 66.1 163.5 69.6 C 188.6 74.5 211.8 73.8 232.0 67.5 C 244.1 63.7 244.3 63.3 237.4 57.4 C 226.3 47.9 217.8 39.5 212.5 32.5 C 204.9 22.6 195.9 7.9 196.7 6.7 C 197.6 5.1 223.5 6.5 230.0 8.5 C 237.0 10.6 246.2 15.5 249.0 18.5 L 251.3 20.9 L 254.4 18.5 C 262.9 12.0 276.9 8.1 294.4 7.3 L 307.2 6.7 L 306.5 9.1 C 299.8 31.0 284.8 49.7 263.6 62.4 C 260.4 64.3 257.3 65.7 256.9 65.4 C 255.7 64.7 255.7 64.5 258.0 71.8 C 260.5 79.8 260.5 84.7 258.0 94.6 C 254.2 109.3 245.1 125.9 234.6 136.8 C 222.7 149.3 208.4 157.4 192.6 160.7 C 184.1 162.4 183.9 162.6 184.4 165.0 C 185.9 172.2 187.2 186.1 186.4 186.8 C 185.9 187.2 184.2 187.4 182.5 187.2 Z M 110.0 152.3 C 110.0 152.0 109.3 150.9 108.5 150.0 C 107.7 149.1 104.8 144.6 102.0 140.0 C 94.9 127.9 87.5 120.8 76.5 115.4 C 65.1 109.7 52.6 107.0 37.7 107.0 L 26.9 107.0 L 28.7 110.1 C 31.2 114.2 41.8 125.0 48.9 130.4 C 61.1 139.8 75.1 146.6 90.5 150.6 C 99.0 152.8 110.0 153.8 110.0 152.3 Z M 166.8 146.9 C 158.8 135.4 144.8 125.6 127.7 119.4 L 123.9 118.1 L 126.7 123.3 C 131.1 131.4 141.9 142.2 150.1 146.5 C 157.9 150.6 164.1 152.8 168.3 152.9 L 171.1 153.0 L 166.8 146.9 Z"/></svg> Whale</td><td>diagonal</td></tr>
-        <tr><td><svg viewBox="0 0 178 223" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 132.7 213.1 C 131.7 211.0 127.8 205.7 123.9 201.4 C 120.0 197.0 115.7 191.2 114.4 188.3 C 111.9 183.1 111.4 182.7 105.0 181.5 C 103.1 181.1 97.8 179.2 93.3 177.4 C 87.1 174.8 83.7 174.0 79.1 174.0 C 75.7 174.0 73.0 173.6 73.0 173.0 C 73.0 172.5 74.3 170.6 75.9 168.7 C 82.2 161.6 95.0 157.2 106.0 158.5 C 111.6 159.2 121.2 163.0 125.5 166.3 C 127.5 167.8 127.4 168.0 122.8 172.7 C 120.1 175.4 118.0 177.9 118.0 178.3 C 118.0 179.5 126.1 179.1 132.3 177.6 C 138.9 176.0 138.7 175.9 141.4 184.9 C 143.4 191.8 143.4 198.2 141.4 205.1 C 139.8 210.6 136.4 217.0 135.1 217.0 C 134.7 217.0 133.6 215.3 132.7 213.1 Z M 126.0 174.7 C 126.0 174.4 129.1 171.1 132.9 167.3 C 143.8 156.2 149.0 143.6 149.0 128.5 C 149.0 102.6 132.4 80.7 106.1 72.0 C 88.1 66.0 70.8 67.1 54.2 75.2 C 44.4 80.0 33.5 89.7 24.5 101.7 C 13.9 115.8 11.5 117.4 7.4 112.9 C 5.6 110.9 5.6 110.8 7.9 106.7 C 15.8 92.7 16.0 92.1 16.0 84.5 C 16.0 71.2 21.0 59.9 31.4 49.4 C 41.8 39.1 57.2 31.3 72.2 28.8 C 78.6 27.7 80.4 26.9 86.5 22.2 C 104.4 8.6 125.7 3.1 139.0 8.7 L 142.5 10.2 L 140.0 11.2 C 125.7 16.8 120.6 24.0 124.1 33.8 C 124.8 35.8 127.7 38.8 132.7 42.6 C 148.2 54.2 157.2 64.5 164.0 78.3 C 169.8 90.2 172.0 99.9 172.0 113.9 C 172.0 127.5 169.9 136.6 164.3 147.2 C 158.1 159.1 145.2 170.4 135.0 172.9 C 128.3 174.6 126.0 175.0 126.0 174.7 Z M 83.3 97.0 C 77.8 95.8 66.6 91.1 61.0 87.5 L 56.5 84.7 L 59.9 83.3 C 66.5 80.6 75.6 78.7 82.7 78.6 C 89.5 78.6 90.1 78.7 93.2 81.6 C 97.8 86.0 104.6 89.7 111.0 91.4 L 116.5 92.8 L 111.5 95.1 C 105.9 97.6 90.9 98.6 83.3 97.0 Z M 38.0 73.3 C 40.5 70.1 40.1 68.4 36.9 68.8 C 34.2 69.1 32.0 71.5 32.0 74.2 C 32.0 76.9 35.5 76.4 38.0 73.3 Z"/></svg> Dolphin</td><td>horizontal / vertical</td></tr>
-        <tr><td><svg viewBox="0 0 246 146" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 34.0 138.0 C 32.9 136.9 32.0 135.4 32.0 134.6 C 32.0 133.8 36.4 127.4 41.7 120.4 C 47.0 113.3 53.7 104.3 56.6 100.3 L 61.8 93.0 L 49.6 80.8 C 33.2 64.4 14.3 40.2 7.6 27.2 C 5.4 23.0 6.3 21.5 14.2 15.5 C 23.0 8.9 28.2 6.7 36.0 6.6 C 48.9 6.4 58.3 14.6 68.0 34.5 C 71.5 41.8 74.3 49.0 75.0 53.0 C 77.7 67.7 86.2 83.4 96.5 92.9 C 107.3 102.7 121.2 109.2 138.6 112.6 C 154.6 115.7 184.3 114.5 204.7 110.0 C 209.0 109.0 209.7 109.1 214.9 112.2 C 223.0 117.0 240.2 134.3 239.8 137.2 C 239.5 139.4 239.1 139.5 227.5 139.8 C 211.7 140.2 209.5 139.5 201.2 131.0 L 194.5 124.2 L 186.5 125.1 C 182.1 125.6 170.7 125.9 161.2 125.8 C 151.8 125.6 144.0 125.6 144.0 125.8 C 144.0 126.0 145.8 128.5 148.0 131.4 C 154.5 140.0 154.5 140.0 136.8 139.9 C 128.4 139.9 120.6 139.5 119.6 139.1 C 118.4 138.7 114.3 131.6 108.9 120.4 C 104.0 110.6 100.2 103.4 100.5 104.5 C 102.0 110.8 102.7 116.1 102.1 116.5 C 101.1 117.0 83.5 108.2 77.6 104.2 C 75.0 102.4 72.7 101.0 72.4 101.0 C 72.1 101.0 73.9 103.8 76.4 107.3 L 80.9 113.6 L 76.3 125.0 C 73.8 131.3 70.9 137.3 69.8 138.2 C 68.1 139.8 65.6 140.0 51.9 140.0 C 37.3 140.0 35.8 139.8 34.0 138.0 Z M 154.1 108.9 C 114.2 103.9 88.2 79.2 82.9 41.3 C 81.4 30.8 84.0 27.7 91.3 31.1 C 93.3 32.0 95.2 31.7 101.4 29.6 C 115.2 25.0 123.9 23.7 138.4 24.3 C 153.5 24.8 161.4 27.1 173.5 34.2 C 190.5 44.3 208.1 68.2 216.3 92.2 C 216.7 93.2 217.8 94.0 218.9 94.0 C 221.8 94.0 224.4 98.3 223.1 100.9 C 220.3 106.1 174.4 111.5 154.1 108.9 Z M 47.5 31.5 C 50.5 28.6 50.6 27.0 47.9 23.6 C 44.8 19.7 40.5 20.2 38.1 24.7 C 36.5 27.8 36.7 29.7 39.0 32.0 C 41.7 34.7 44.6 34.5 47.5 31.5 Z"/></svg> Turtle (Green)</td><td>forward only</td></tr>
-        <tr><td><svg viewBox="0 0 246 146" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 34.0 138.0 C 32.9 136.9 32.0 135.4 32.0 134.6 C 32.0 133.8 36.4 127.4 41.7 120.4 C 47.0 113.3 53.7 104.3 56.6 100.3 L 61.8 93.0 L 49.6 80.8 C 33.2 64.4 14.3 40.2 7.6 27.2 C 5.4 23.0 6.3 21.5 14.2 15.5 C 23.0 8.9 28.2 6.7 36.0 6.6 C 48.9 6.4 58.3 14.6 68.0 34.5 C 71.5 41.8 74.3 49.0 75.0 53.0 C 77.7 67.7 86.2 83.4 96.5 92.9 C 107.3 102.7 121.2 109.2 138.6 112.6 C 154.6 115.7 184.3 114.5 204.7 110.0 C 209.0 109.0 209.7 109.1 214.9 112.2 C 223.0 117.0 240.2 134.3 239.8 137.2 C 239.5 139.4 239.1 139.5 227.5 139.8 C 211.7 140.2 209.5 139.5 201.2 131.0 L 194.5 124.2 L 186.5 125.1 C 182.1 125.6 170.7 125.9 161.2 125.8 C 151.8 125.6 144.0 125.6 144.0 125.8 C 144.0 126.0 145.8 128.5 148.0 131.4 C 154.5 140.0 154.5 140.0 136.8 139.9 C 128.4 139.9 120.6 139.5 119.6 139.1 C 118.4 138.7 114.3 131.6 108.9 120.4 C 104.0 110.6 100.2 103.4 100.5 104.5 C 102.0 110.8 102.7 116.1 102.1 116.5 C 101.1 117.0 83.5 108.2 77.6 104.2 C 75.0 102.4 72.7 101.0 72.4 101.0 C 72.1 101.0 73.9 103.8 76.4 107.3 L 80.9 113.6 L 76.3 125.0 C 73.8 131.3 70.9 137.3 69.8 138.2 C 68.1 139.8 65.6 140.0 51.9 140.0 C 37.3 140.0 35.8 139.8 34.0 138.0 Z M 154.1 108.9 C 114.2 103.9 88.2 79.2 82.9 41.3 C 81.4 30.8 84.0 27.7 91.3 31.1 C 93.3 32.0 95.2 31.7 101.4 29.6 C 115.2 25.0 123.9 23.7 138.4 24.3 C 153.5 24.8 161.4 27.1 173.5 34.2 C 190.5 44.3 208.1 68.2 216.3 92.2 C 216.7 93.2 217.8 94.0 218.9 94.0 C 221.8 94.0 224.4 98.3 223.1 100.9 C 220.3 106.1 174.4 111.5 154.1 108.9 Z M 47.5 31.5 C 50.5 28.6 50.6 27.0 47.9 23.6 C 44.8 19.7 40.5 20.2 38.1 24.7 C 36.5 27.8 36.7 29.7 39.0 32.0 C 41.7 34.7 44.6 34.5 47.5 31.5 Z"/></svg> Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
+        <tr><td><svg fill="currentColor" aria-hidden="true"><use href="#logo-1"/></svg> Leader</td><td>any direction</td></tr>
+        <tr><td><svg fill="currentColor" aria-hidden="true"><use href="#logo-2"/></svg> Whale</td><td>diagonal</td></tr>
+        <tr><td><svg fill="currentColor" aria-hidden="true"><use href="#logo-3"/></svg> Dolphin</td><td>horizontal / vertical</td></tr>
+        <tr><td><svg fill="currentColor" aria-hidden="true"><use href="#logo-4"/></svg> Turtle (Green)</td><td>forward only</td></tr>
+        <tr><td><svg fill="currentColor" aria-hidden="true"><use href="#logo-4"/></svg> Turtle (Gold)</td><td>any direction except backward diagonals</td></tr>
       </table>
       <p>Each turn: move 1 piece <b>or</b> drop 1 recruited piece on an empty square. A captured enemy piece becomes yours; a captured Turtle Gold reverts to Turtle Green in hand. A Turtle Green that <b>moves</b> into the far column becomes Gold — if dropped there directly, it stays Green.</p>
       <p>Win: push the enemy Leader into the water, or <b>Try</b> — your Leader enters the far column and the opponent can't push it on the next turn. Draw if the exact same position appears 3×. No legal moves = loss.</p>
@@ -301,13 +323,16 @@ const E = window.PukaEngine;
 // dolphin silhouettes, crown inverted from white-on-black), all in
 // one neutral colour via currentColor (near-black in light mode,
 // near-white in dark mode, so they stay readable on both themes).
-// Gold Turtle reuses the turtle logo on a gold-tinted cell.
+// The artwork lives once in the <symbol> defs at the top of <body>;
+// ICON only references it, so rendering a board no longer re-parses
+// the full path data for every piece. Gold Turtle reuses the turtle
+// logo on a gold-tinted cell.
 const ICON = {
-  1: '<svg viewBox="0 0 346 282" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 57.0 274.1 C 60.7 271.1 77.4 262.6 86.5 259.1 C 115.1 248.2 140.6 244.5 179.8 245.3 C 211.6 245.9 231.3 249.3 255.5 258.2 C 269.9 263.5 292.0 274.3 290.8 275.5 C 290.6 275.7 286.6 274.5 282.0 272.9 C 265.0 266.8 244.2 262.2 216.5 258.3 C 200.4 256.1 147.8 255.7 131.0 257.8 C 105.0 261.0 82.3 265.9 66.5 271.8 C 53.6 276.6 54.2 276.4 57.0 274.1 Z M 54.9 243.1 C 52.8 240.9 52.0 239.2 52.0 236.6 C 52.0 230.8 55.7 227.8 70.1 222.1 C 127.9 199.2 208.8 198.0 268.5 219.0 C 289.0 226.3 293.5 229.5 293.3 236.8 C 293.2 239.5 292.4 241.1 290.1 243.2 C 286.0 246.9 283.0 246.7 274.5 242.7 C 243.6 227.9 191.2 220.1 148.5 224.0 C 119.5 226.6 98.3 231.6 73.8 241.6 C 67.9 244.0 61.9 246.0 60.5 246.0 C 58.9 246.0 56.7 244.8 54.9 243.1 Z M 59.2 209.8 C 58.2 207.4 52.8 195.4 47.2 183.0 C 41.7 170.6 30.2 145.2 21.6 126.5 C 13.1 107.8 6.8 93.4 7.6 94.5 C 8.4 95.6 13.4 103.0 18.7 111.0 C 35.5 136.4 47.9 149.2 62.4 156.4 C 97.4 173.6 136.0 144.9 158.3 85.0 C 163.5 71.1 168.4 52.5 170.4 39.0 C 170.9 35.7 170.7 35.4 166.8 33.5 C 157.1 28.7 156.3 14.4 165.4 8.5 C 168.9 6.2 176.0 6.3 180.0 8.6 C 187.7 13.1 189.2 24.1 183.0 30.5 C 181.2 32.3 178.7 34.1 177.4 34.4 C 174.7 35.1 174.7 34.4 178.7 53.0 C 189.4 102.4 215.2 143.9 243.8 157.6 C 256.9 164.0 270.7 163.2 285.0 155.3 C 300.4 146.9 312.2 134.4 329.2 108.5 C 340.1 92.1 340.6 91.4 339.2 95.0 C 337.4 99.5 316.4 145.1 302.8 174.0 C 295.3 189.7 288.1 205.1 286.7 208.3 C 284.4 213.4 283.8 214.0 282.2 213.1 C 275.5 209.5 252.9 202.6 237.8 199.6 C 195.1 190.9 140.6 191.8 99.3 202.0 C 89.8 204.3 72.0 209.9 62.8 213.5 C 61.6 214.0 60.7 213.1 59.2 209.8 Z M 181.5 164.8 C 185.9 157.6 189.7 151.3 189.8 150.8 C 190.2 149.9 173.9 123.0 173.0 123.0 C 172.6 123.0 157.7 147.2 156.2 150.2 C 155.9 151.0 172.1 178.0 173.0 178.0 C 173.3 178.0 177.1 172.1 181.5 164.8 Z M 72.5 149.7 C 62.5 146.4 48.7 134.9 37.5 120.5 C 28.8 109.3 28.8 109.1 38.1 116.6 C 56.6 131.5 70.3 133.5 80.9 122.9 C 88.4 115.5 91.4 104.9 91.5 86.2 C 91.5 74.5 91.7 73.2 92.8 75.9 C 95.5 82.6 99.0 98.6 99.9 108.3 C 101.3 123.1 98.7 146.4 95.3 149.2 C 93.2 150.9 77.4 151.3 72.5 149.7 Z M 253.8 150.3 C 250.8 149.8 250.2 148.5 247.4 136.5 C 244.1 122.6 245.7 97.5 250.9 81.5 L 252.8 75.5 L 252.9 83.0 C 253.0 87.1 253.7 93.9 254.4 98.0 C 260.1 129.5 280.2 138.2 304.4 119.7 C 308.2 116.9 312.3 113.8 313.4 113.0 L 315.5 111.5 L 313.6 114.5 C 306.6 125.6 293.8 138.7 284.9 143.8 C 276.2 148.7 261.9 151.7 253.8 150.3 Z M 109.3 136.8 C 111.0 129.9 110.6 105.7 108.6 95.5 C 106.7 85.4 102.9 72.3 100.0 65.4 C 98.9 62.9 98.4 61.0 98.8 61.2 C 100.9 62.0 137.0 106.6 136.5 107.7 C 135.1 111.6 123.7 127.2 117.7 133.6 C 109.6 142.3 107.7 143.0 109.3 136.8 Z M 227.8 133.1 C 221.5 126.2 211.3 111.7 209.5 106.9 C 209.1 105.9 212.3 101.5 218.7 93.9 C 224.1 87.6 232.5 77.6 237.4 71.7 C 242.3 65.8 246.5 61.1 246.6 61.3 C 246.8 61.4 245.0 67.6 242.6 75.0 C 236.4 94.3 234.7 105.7 235.2 125.2 C 235.4 133.9 235.5 141.0 235.4 141.0 C 235.3 141.0 231.9 137.4 227.8 133.1 Z M 88.3 58.5 C 84.1 56.7 81.6 51.9 82.5 47.3 C 83.8 40.1 91.9 36.0 97.9 39.6 C 105.6 44.2 105.0 56.1 96.8 58.9 C 92.9 60.3 92.2 60.2 88.3 58.5 Z M 248.4 59.0 C 240.7 55.9 239.8 43.9 247.0 39.7 C 251.7 36.9 256.7 37.5 260.6 41.4 C 263.4 44.2 264.0 45.6 264.0 49.0 C 264.0 52.4 263.4 53.8 260.6 56.6 C 257.1 60.1 253.1 60.9 248.4 59.0 Z"/></svg>',
-  2: '<svg viewBox="0 0 313 194" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 182.5 187.2 C 175.7 186.5 162.9 183.6 154.0 180.8 C 142.2 177.0 133.4 172.7 125.2 166.5 L 118.8 161.7 L 108.2 161.4 C 93.8 161.1 81.0 157.6 65.5 150.1 C 50.9 142.9 40.1 135.1 29.7 124.1 C 18.4 112.0 10.0 96.8 7.0 82.9 C 5.9 77.8 5.9 76.8 7.6 73.4 C 8.7 71.3 10.7 68.8 12.1 67.7 C 18.6 63.0 76.7 59.5 107.5 61.9 C 125.7 63.4 146.1 66.1 163.5 69.6 C 188.6 74.5 211.8 73.8 232.0 67.5 C 244.1 63.7 244.3 63.3 237.4 57.4 C 226.3 47.9 217.8 39.5 212.5 32.5 C 204.9 22.6 195.9 7.9 196.7 6.7 C 197.6 5.1 223.5 6.5 230.0 8.5 C 237.0 10.6 246.2 15.5 249.0 18.5 L 251.3 20.9 L 254.4 18.5 C 262.9 12.0 276.9 8.1 294.4 7.3 L 307.2 6.7 L 306.5 9.1 C 299.8 31.0 284.8 49.7 263.6 62.4 C 260.4 64.3 257.3 65.7 256.9 65.4 C 255.7 64.7 255.7 64.5 258.0 71.8 C 260.5 79.8 260.5 84.7 258.0 94.6 C 254.2 109.3 245.1 125.9 234.6 136.8 C 222.7 149.3 208.4 157.4 192.6 160.7 C 184.1 162.4 183.9 162.6 184.4 165.0 C 185.9 172.2 187.2 186.1 186.4 186.8 C 185.9 187.2 184.2 187.4 182.5 187.2 Z M 110.0 152.3 C 110.0 152.0 109.3 150.9 108.5 150.0 C 107.7 149.1 104.8 144.6 102.0 140.0 C 94.9 127.9 87.5 120.8 76.5 115.4 C 65.1 109.7 52.6 107.0 37.7 107.0 L 26.9 107.0 L 28.7 110.1 C 31.2 114.2 41.8 125.0 48.9 130.4 C 61.1 139.8 75.1 146.6 90.5 150.6 C 99.0 152.8 110.0 153.8 110.0 152.3 Z M 166.8 146.9 C 158.8 135.4 144.8 125.6 127.7 119.4 L 123.9 118.1 L 126.7 123.3 C 131.1 131.4 141.9 142.2 150.1 146.5 C 157.9 150.6 164.1 152.8 168.3 152.9 L 171.1 153.0 L 166.8 146.9 Z"/></svg>',
-  3: '<svg viewBox="0 0 178 223" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 132.7 213.1 C 131.7 211.0 127.8 205.7 123.9 201.4 C 120.0 197.0 115.7 191.2 114.4 188.3 C 111.9 183.1 111.4 182.7 105.0 181.5 C 103.1 181.1 97.8 179.2 93.3 177.4 C 87.1 174.8 83.7 174.0 79.1 174.0 C 75.7 174.0 73.0 173.6 73.0 173.0 C 73.0 172.5 74.3 170.6 75.9 168.7 C 82.2 161.6 95.0 157.2 106.0 158.5 C 111.6 159.2 121.2 163.0 125.5 166.3 C 127.5 167.8 127.4 168.0 122.8 172.7 C 120.1 175.4 118.0 177.9 118.0 178.3 C 118.0 179.5 126.1 179.1 132.3 177.6 C 138.9 176.0 138.7 175.9 141.4 184.9 C 143.4 191.8 143.4 198.2 141.4 205.1 C 139.8 210.6 136.4 217.0 135.1 217.0 C 134.7 217.0 133.6 215.3 132.7 213.1 Z M 126.0 174.7 C 126.0 174.4 129.1 171.1 132.9 167.3 C 143.8 156.2 149.0 143.6 149.0 128.5 C 149.0 102.6 132.4 80.7 106.1 72.0 C 88.1 66.0 70.8 67.1 54.2 75.2 C 44.4 80.0 33.5 89.7 24.5 101.7 C 13.9 115.8 11.5 117.4 7.4 112.9 C 5.6 110.9 5.6 110.8 7.9 106.7 C 15.8 92.7 16.0 92.1 16.0 84.5 C 16.0 71.2 21.0 59.9 31.4 49.4 C 41.8 39.1 57.2 31.3 72.2 28.8 C 78.6 27.7 80.4 26.9 86.5 22.2 C 104.4 8.6 125.7 3.1 139.0 8.7 L 142.5 10.2 L 140.0 11.2 C 125.7 16.8 120.6 24.0 124.1 33.8 C 124.8 35.8 127.7 38.8 132.7 42.6 C 148.2 54.2 157.2 64.5 164.0 78.3 C 169.8 90.2 172.0 99.9 172.0 113.9 C 172.0 127.5 169.9 136.6 164.3 147.2 C 158.1 159.1 145.2 170.4 135.0 172.9 C 128.3 174.6 126.0 175.0 126.0 174.7 Z M 83.3 97.0 C 77.8 95.8 66.6 91.1 61.0 87.5 L 56.5 84.7 L 59.9 83.3 C 66.5 80.6 75.6 78.7 82.7 78.6 C 89.5 78.6 90.1 78.7 93.2 81.6 C 97.8 86.0 104.6 89.7 111.0 91.4 L 116.5 92.8 L 111.5 95.1 C 105.9 97.6 90.9 98.6 83.3 97.0 Z M 38.0 73.3 C 40.5 70.1 40.1 68.4 36.9 68.8 C 34.2 69.1 32.0 71.5 32.0 74.2 C 32.0 76.9 35.5 76.4 38.0 73.3 Z"/></svg>',
-  4: '<svg viewBox="0 0 246 146" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 34.0 138.0 C 32.9 136.9 32.0 135.4 32.0 134.6 C 32.0 133.8 36.4 127.4 41.7 120.4 C 47.0 113.3 53.7 104.3 56.6 100.3 L 61.8 93.0 L 49.6 80.8 C 33.2 64.4 14.3 40.2 7.6 27.2 C 5.4 23.0 6.3 21.5 14.2 15.5 C 23.0 8.9 28.2 6.7 36.0 6.6 C 48.9 6.4 58.3 14.6 68.0 34.5 C 71.5 41.8 74.3 49.0 75.0 53.0 C 77.7 67.7 86.2 83.4 96.5 92.9 C 107.3 102.7 121.2 109.2 138.6 112.6 C 154.6 115.7 184.3 114.5 204.7 110.0 C 209.0 109.0 209.7 109.1 214.9 112.2 C 223.0 117.0 240.2 134.3 239.8 137.2 C 239.5 139.4 239.1 139.5 227.5 139.8 C 211.7 140.2 209.5 139.5 201.2 131.0 L 194.5 124.2 L 186.5 125.1 C 182.1 125.6 170.7 125.9 161.2 125.8 C 151.8 125.6 144.0 125.6 144.0 125.8 C 144.0 126.0 145.8 128.5 148.0 131.4 C 154.5 140.0 154.5 140.0 136.8 139.9 C 128.4 139.9 120.6 139.5 119.6 139.1 C 118.4 138.7 114.3 131.6 108.9 120.4 C 104.0 110.6 100.2 103.4 100.5 104.5 C 102.0 110.8 102.7 116.1 102.1 116.5 C 101.1 117.0 83.5 108.2 77.6 104.2 C 75.0 102.4 72.7 101.0 72.4 101.0 C 72.1 101.0 73.9 103.8 76.4 107.3 L 80.9 113.6 L 76.3 125.0 C 73.8 131.3 70.9 137.3 69.8 138.2 C 68.1 139.8 65.6 140.0 51.9 140.0 C 37.3 140.0 35.8 139.8 34.0 138.0 Z M 154.1 108.9 C 114.2 103.9 88.2 79.2 82.9 41.3 C 81.4 30.8 84.0 27.7 91.3 31.1 C 93.3 32.0 95.2 31.7 101.4 29.6 C 115.2 25.0 123.9 23.7 138.4 24.3 C 153.5 24.8 161.4 27.1 173.5 34.2 C 190.5 44.3 208.1 68.2 216.3 92.2 C 216.7 93.2 217.8 94.0 218.9 94.0 C 221.8 94.0 224.4 98.3 223.1 100.9 C 220.3 106.1 174.4 111.5 154.1 108.9 Z M 47.5 31.5 C 50.5 28.6 50.6 27.0 47.9 23.6 C 44.8 19.7 40.5 20.2 38.1 24.7 C 36.5 27.8 36.7 29.7 39.0 32.0 C 41.7 34.7 44.6 34.5 47.5 31.5 Z"/></svg>',
-  5: '<svg viewBox="0 0 246 146" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M 34.0 138.0 C 32.9 136.9 32.0 135.4 32.0 134.6 C 32.0 133.8 36.4 127.4 41.7 120.4 C 47.0 113.3 53.7 104.3 56.6 100.3 L 61.8 93.0 L 49.6 80.8 C 33.2 64.4 14.3 40.2 7.6 27.2 C 5.4 23.0 6.3 21.5 14.2 15.5 C 23.0 8.9 28.2 6.7 36.0 6.6 C 48.9 6.4 58.3 14.6 68.0 34.5 C 71.5 41.8 74.3 49.0 75.0 53.0 C 77.7 67.7 86.2 83.4 96.5 92.9 C 107.3 102.7 121.2 109.2 138.6 112.6 C 154.6 115.7 184.3 114.5 204.7 110.0 C 209.0 109.0 209.7 109.1 214.9 112.2 C 223.0 117.0 240.2 134.3 239.8 137.2 C 239.5 139.4 239.1 139.5 227.5 139.8 C 211.7 140.2 209.5 139.5 201.2 131.0 L 194.5 124.2 L 186.5 125.1 C 182.1 125.6 170.7 125.9 161.2 125.8 C 151.8 125.6 144.0 125.6 144.0 125.8 C 144.0 126.0 145.8 128.5 148.0 131.4 C 154.5 140.0 154.5 140.0 136.8 139.9 C 128.4 139.9 120.6 139.5 119.6 139.1 C 118.4 138.7 114.3 131.6 108.9 120.4 C 104.0 110.6 100.2 103.4 100.5 104.5 C 102.0 110.8 102.7 116.1 102.1 116.5 C 101.1 117.0 83.5 108.2 77.6 104.2 C 75.0 102.4 72.7 101.0 72.4 101.0 C 72.1 101.0 73.9 103.8 76.4 107.3 L 80.9 113.6 L 76.3 125.0 C 73.8 131.3 70.9 137.3 69.8 138.2 C 68.1 139.8 65.6 140.0 51.9 140.0 C 37.3 140.0 35.8 139.8 34.0 138.0 Z M 154.1 108.9 C 114.2 103.9 88.2 79.2 82.9 41.3 C 81.4 30.8 84.0 27.7 91.3 31.1 C 93.3 32.0 95.2 31.7 101.4 29.6 C 115.2 25.0 123.9 23.7 138.4 24.3 C 153.5 24.8 161.4 27.1 173.5 34.2 C 190.5 44.3 208.1 68.2 216.3 92.2 C 216.7 93.2 217.8 94.0 218.9 94.0 C 221.8 94.0 224.4 98.3 223.1 100.9 C 220.3 106.1 174.4 111.5 154.1 108.9 Z M 47.5 31.5 C 50.5 28.6 50.6 27.0 47.9 23.6 C 44.8 19.7 40.5 20.2 38.1 24.7 C 36.5 27.8 36.7 29.7 39.0 32.0 C 41.7 34.7 44.6 34.5 47.5 31.5 Z"/></svg>',
+  1: '<svg fill="currentColor" aria-hidden="true"><use href="#logo-1"/></svg>',
+  2: '<svg fill="currentColor" aria-hidden="true"><use href="#logo-2"/></svg>',
+  3: '<svg fill="currentColor" aria-hidden="true"><use href="#logo-3"/></svg>',
+  4: '<svg fill="currentColor" aria-hidden="true"><use href="#logo-4"/></svg>',
+  5: '<svg fill="currentColor" aria-hidden="true"><use href="#logo-4"/></svg>'
 };
 const NAME = { 1: 'Leader', 2: 'Whale', 3: 'Dolphin', 4: 'Turtle', 5: 'Turtle (Gold)' };
 
@@ -336,6 +361,36 @@ const boardEl = $('board'), statusEl = $('status'), handsEl = $('hands'),
       fenEl = $('fen'), resultEl = $('result'),
       turnBannerEl = $('turnBanner'), turnSubEl = $('turnSub'),
       ghostEl = $('ghost');
+// Chrome elements render() touches on every interaction: look them up once.
+const modePlayBtn = $('modePlayBtn'), modeEditBtn = $('modeEditBtn'),
+      playCardEl = $('playCard'), editorCardEl = $('editorCard'),
+      detectorCardEl = $('detectorCard'), solveCardEl = $('solveCard'),
+      setupRowEl = $('setupRow'), clearBtnEl = $('clearBtn'),
+      resetStageBtnEl = $('resetStageBtn'), hintRowEl = $('hintRow'),
+      hintEl = $('hint'), winEstEl = $('winEst'), skipBtnEl = $('skipBtn'),
+      boardLegendEl = $('boardLegend'), moveLogEl = $('moveLog'),
+      solveBtnEl = $('solveBtn'), sizeSelectEl = $('sizeSelect'),
+      sideSelectEl = $('sideSelect');
+// Move-set dots around a board piece, in You's frame (forward = right);
+// Rival mirrors the column. Precomputed once, not per cell per render.
+// Leader 8, Whale 4 diagonal, Dolphin 4 orthogonal, Turtle 1 forward,
+// Gold Turtle 6 (all except backward diagonals).
+const DOT_DIRS = { 1: 'nw n ne w e sw s se', 2: 'nw ne sw se', 3: 'n e s w', 4: 'e', 5: 'n ne e s se w' };
+const DOT_MIRROR = { nw: 'ne', n: 'n', ne: 'nw', w: 'e', e: 'w', sw: 'se', s: 's', se: 'sw' };
+// Search results by position + depth. The same position comes back often
+// (undo, rematch, tapping hint twice, win estimate after undo) — reuse
+// the result instead of searching again. Capped; cleared when full.
+const searchCache = new Map();
+function cachedSearch(depth, capMs) {
+  const key = E.posKey(pos) + '|' + depth;
+  let res = searchCache.get(key);
+  if (!res) {
+    res = E.searchRoot(pos, depth, capMs);
+    if (searchCache.size >= 128) searchCache.clear();
+    searchCache.set(key, res);
+  }
+  return res;
+}
 
 function stageLabel(st) { return st.name || ('Stage ' + st.n); }
 function stageLabelByNo(n) { const st = E.STAGES[n - 1]; return st ? stageLabel(st) : ('Stage ' + n); }
@@ -391,16 +446,16 @@ function winReason() {
   if (!lastMoveInfo) return '';
   if (lastMoveInfo.skip) return ' — the opponent has no legal moves.';
   const m = lastMoveInfo.m;
-  if (m.captured === E.LEADER) return ' — the enemy Leader fell into the water!';
-  if (m.isTry) return ' — Try! The Leader reached the far column.';
+  if (m.captured === E.LEADER) return ' — the enemy Leader fell into the water.';
+  if (m.isTry) return ' — Try, the Leader reached the far column.';
   return ' — the opponent has no legal moves.';
 }
 function turnText() {
-  if (pos.terminal === 1) return 'BLUE WINS!' + winReason();
-  if (pos.terminal === 2) return 'RED WINS!' + winReason();
-  if (pos.terminal === 3) return 'DRAW — same position appeared 3×';
+  if (pos.terminal === 1) return 'Blue wins' + winReason();
+  if (pos.terminal === 2) return 'Red wins' + winReason();
+  if (pos.terminal === 3) return 'Draw — same position appeared 3×';
   if (engineThinking) return 'Red is thinking…';
-  return pos.side === E.YOU ? "BLUE'S TURN — your move" : "RED'S TURN — opponent's move";
+  return pos.side === E.YOU ? "Blue's turn — your move" : "Red's turn — opponent's move";
 }
 function turnClass() {
   if (pos.terminal) return 'tb-end';
@@ -408,24 +463,25 @@ function turnClass() {
   return pos.side === E.YOU ? 'tb-you' : 'tb-rival';
 }
 
+let lastLogHtml = null;
 function render() {
   // mode chrome
-  $('modePlayBtn').classList.toggle('active', mode === 'play');
-  $('modeEditBtn').classList.toggle('active', mode === 'edit');
-  $('playCard').style.display = mode === 'play' ? '' : 'none';
-  $('editorCard').style.display = mode === 'edit' ? '' : 'none';
-  $('detectorCard').style.display = mode === 'edit' ? '' : 'none';
-  $('solveCard').style.display = mode === 'edit' ? '' : 'none';
+  modePlayBtn.classList.toggle('active', mode === 'play');
+  modeEditBtn.classList.toggle('active', mode === 'edit');
+  playCardEl.style.display = mode === 'play' ? '' : 'none';
+  editorCardEl.style.display = mode === 'edit' ? '' : 'none';
+  detectorCardEl.style.display = mode === 'edit' ? '' : 'none';
+  solveCardEl.style.display = mode === 'edit' ? '' : 'none';
   detect = mode === 'edit' ? E.detectStage(pos) : null;
-  $('setupRow').style.display = mode === 'edit' ? '' : 'none';
-  $('clearBtn').style.display = mode === 'edit' ? '' : 'none';
-  $('resetStageBtn').style.display = mode === 'edit' ? '' : 'none';
-  $('hintRow').style.display = mode === 'play' ? '' : 'none';
-  $('hint').style.display = mode === 'play' ? '' : 'none';
-  if (mode !== 'play') $('hint').innerHTML = '';
-  $('winEst').style.display = mode === 'play' ? '' : 'none';
-  $('skipBtn').style.display = mode === 'play' ? '' : 'none';
-  $('skipBtn').disabled = !canPlayNow();
+  setupRowEl.style.display = mode === 'edit' ? '' : 'none';
+  clearBtnEl.style.display = mode === 'edit' ? '' : 'none';
+  resetStageBtnEl.style.display = mode === 'edit' ? '' : 'none';
+  hintRowEl.style.display = mode === 'play' ? '' : 'none';
+  hintEl.style.display = mode === 'play' ? '' : 'none';
+  if (mode !== 'play') hintEl.innerHTML = '';
+  winEstEl.style.display = mode === 'play' ? '' : 'none';
+  skipBtnEl.style.display = mode === 'play' ? '' : 'none';
+  skipBtnEl.disabled = !canPlayNow();
   turnBannerEl.style.display = mode === 'play' ? '' : 'none';
   turnSubEl.style.display = mode === 'play' ? '' : 'none';
   if (mode === 'play') {
@@ -434,18 +490,18 @@ function render() {
     turnSubEl.textContent = pos.terminal
       ? 'Press Rematch to play again.'
       : 'Tap your piece, then tap a dot — or drag the piece. Blue first, red second.';
-    const logEl = $('moveLog');
-    logEl.innerHTML = moveLog.length
+    const logHtml = moveLog.length
       ? moveLog.map((s, i) => (i + 1) + '. ' + s).slice(-12).join('<br>')
       : 'No moves yet. Blue moves first.';
+    if (logHtml !== lastLogHtml) { moveLogEl.innerHTML = logHtml; lastLogHtml = logHtml; }
   }
   // board
   boardEl.classList.toggle('playing', mode === 'play');
   boardEl.style.gridTemplateRows = 'repeat(' + pos.rows + ', 1fr)';
   boardEl.innerHTML = '';
-  const dests = mode === 'play' ? destsForSelection() : [];
-  const destAt = (r, c) => dests.find(m => m.tr === r && m.tc === c);
-  $('boardLegend').textContent = flipped
+  const destMap = new Map();
+  if (mode === 'play') for (const m of destsForSelection()) destMap.set(m.tr * 4 + m.tc, m);
+  boardLegendEl.textContent = flipped
     ? 'Board flipped (mirror): a–d right–left, 1–4 bottom–top. Try column: rightmost for You, leftmost for Rival.'
     : 'Squares: a–d left–right, 1–4 top–bottom. Try column: rightmost for You, leftmost for Rival.';
   // Mirror view: when flipped, display order is rotated 180° (what was
@@ -469,24 +525,17 @@ function render() {
         if (t === E.GOLD) cell.classList.add('gold');
         cell.innerHTML = ICON[t];
         cell.dataset.piece = String(t);
-        // Move-set indicator dots around the piece: [dr, dc] in You's
-        // frame (forward = right, dc +1); mirrored for Rival (dc -1).
-        // Leader: all 8 (square frame); Whale: 4 diagonals; Dolphin: 4 orthogonal;
-        // Turtle Green: 1 forward; Turtle Gold: 6, all except backward diagonals.
-        const DIRS = { 1: 'nw n ne w e sw s se', 2: 'nw ne sw se', 3: 'n e s w', 4: 'e', 5: 'n ne e s se w' };
-        const POS = { nw: [-1, -1], n: [-1, 0], ne: [-1, 1], w: [0, -1], e: [0, 1], sw: [1, -1], s: [1, 0], se: [1, 1] };
-        for (const name of DIRS[t].split(' ')) {
-          const [dr, dc] = POS[name];
-          const fdc = side === E.YOU ? dc : -dc;
-          const posName = Object.keys(POS).find(k => POS[k][0] === dr && POS[k][1] === fdc);
+        // Move-set indicator dots around the piece (DOT_DIRS is in You's
+        // frame, forward = right; Rival mirrors the column).
+        for (const name of DOT_DIRS[t].split(' ')) {
           const dot = document.createElement('span');
-          dot.className = 'mdot ' + posName;
+          dot.className = 'mdot ' + (side === E.YOU ? name : DOT_MIRROR[name]);
           cell.appendChild(dot);
         }
       }
       if (mode === 'play' && sel && sel.kind === 'board' && sel.r === r && sel.c === c)
         cell.classList.add('sel');
-      const d = destAt(r, c);
+      const d = destMap.get(r * 4 + c);
       if (d) {
         if (d.captured) cell.classList.add('destcap');
         else cell.classList.add('dest');
@@ -550,7 +599,7 @@ function render() {
         const lm = lastMoveInfo.m;
         msg = '<span class="ok">Last move: ' + (lastMoveInfo.side === E.YOU ? 'Blue ' : 'Red ') + E.moveToString(lm) +
           (lm.captured ? ' captures ' + NAME[lm.captured] : '') +
-          (lm.isPromotion ? ' — Turtle became Gold' : '') + (lm.isTry ? ' — Try!' : '') + '</span>';
+          (lm.isPromotion ? ' — Turtle became Gold' : '') + (lm.isTry ? ' — Try' : '') + '</span>';
       }
     } else msg = '<span class="ok">' + (stageNo ? stageLabelByNo(stageNo) : 'Manual board') + ' — Blue moves first.</span>';
   } else {
@@ -561,9 +610,9 @@ function render() {
     else msg = '<span class="ok">Board valid — Leaders: You 1, Rival 1.' + (stageNo ? ' ' + stageLabelByNo(stageNo) + '.' : ' Manual mode.') + '</span>';
   }
   statusEl.innerHTML = msg;
-  $('solveBtn').disabled = !leadersValid() || !!pos.terminal;
-  $('sizeSelect').value = String(pos.rows);
-  $('sideSelect').value = String(pos.side);
+  solveBtnEl.disabled = !leadersValid() || !!pos.terminal;
+  sizeSelectEl.value = String(pos.rows);
+  sideSelectEl.value = String(pos.side);
   if (mode === 'edit') renderHandEditor();
   renderDetector();
   drawHintGuide();
@@ -717,8 +766,8 @@ function resetPlayState() {
   playHist = []; moveLog = []; sel = null; hint = null;
   engineThinking = false; lastMoveInfo = null;
   gameHistory = {}; gameHistory[E.posKey(pos)] = 1;
-  $('hint').textContent = '';
-  $('winEst').textContent = '';
+  hintEl.textContent = '';
+  winEstEl.textContent = '';
 }
 function startGame() {
   if (stageNo) pos = E.stageToPosition(E.STAGES[stageNo - 1]);
@@ -733,7 +782,7 @@ function applyPlayMove(m) {
   playHist.push(ser(pos));
   moveLog.push((mover === E.YOU ? 'Blue ' : 'Red ') + E.moveToString(m) +
     (m.captured ? ' ×' + NAME[m.captured] : '') +
-    (m.isPromotion ? ' +Gold' : '') + (m.isTry ? ' Try!' : ''));
+    (m.isPromotion ? ' +Gold' : '') + (m.isTry ? ' Try' : ''));
   pos = E.applyMove(pos, m);
   lastMoveInfo = { m, side: mover };
   const key = E.posKey(pos);
@@ -757,7 +806,7 @@ function engineReply() {
     engineThinking = false;
     if (pos.terminal || pos.side !== E.RIVAL || mode !== 'play') { render(); return; }
     try {
-      const res = E.searchRoot(pos, depth, 1000);
+      const res = cachedSearch(depth, 1000);
       if (res.best) applyPlayMove(res.best);
       else render();
     } catch (err) { render(); }
@@ -802,14 +851,14 @@ function skipMove() {
 // — otherwise it stays empty. The position key guards against stale
 // results when moves happen quickly.
 function updateWinEst() {
-  const el = $('winEst');
+  const el = winEstEl;
   if (mode !== 'play' || pos.terminal) { el.textContent = ''; return; }
   const key = E.posKey(pos);
   el.textContent = '';
   setTimeout(() => {
     if (mode !== 'play' || pos.terminal || E.posKey(pos) !== key) return;
     try {
-      const res = E.searchRoot(pos, 8, 300);
+      const res = cachedSearch(8, 300);
       if (res.mate && E.posKey(pos) === key) {
         el.textContent = (pos.side === E.YOU ? 'Blue' : 'Red') + ' wins in ' + res.mateIn +
           (res.mateIn === 1 ? ' move' : ' moves');
@@ -823,19 +872,19 @@ function hintMove() {
   // Hint always uses the strongest search (depth 10), independent of the
   // opponent strength ("Strength") setting, which only sets the engine's
   // own replies.
-  $('hint').textContent = 'Thinking…';
+  hintEl.textContent = 'Thinking…';
   setTimeout(() => {
     try {
-      const res = E.searchRoot(pos, 10, 1000);
+      const res = cachedSearch(10, 1000);
       if (res.best) {
         hint = { fr: res.best.fr, fc: res.best.fc, tr: res.best.tr, tc: res.best.tc, isDrop: res.best.isDrop, piece: res.best.piece };
         const mateTxt = res.mate ? ' — Win in ' + res.mateIn + (res.mateIn === 1 ? ' move' : ' moves') : '';
-        $('hint').innerHTML = res.best.isDrop
+        hintEl.innerHTML = res.best.isDrop
           ? 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap ' + NAME[res.best.piece] + ' in your hand, then the target square.'
           : 'Engine hint (strongest): <b>' + res.bestStr + '</b>' + mateTxt + ' — tap the outlined piece, then the target square.';
         sfxHintFound();
-      } else $('hint').textContent = 'No legal moves.';
-    } catch (err) { $('hint').textContent = 'Error: ' + err.message; }
+      } else hintEl.textContent = 'No legal moves.';
+    } catch (err) { hintEl.textContent = 'Error: ' + err.message; }
     render();
   }, 30);
 }
@@ -845,16 +894,24 @@ function hintMove() {
 // (origin vs destination) is unmistakable. For a drop hint the line starts
 // at the suggested hand chip. Defensive: the DOM shim in tests has no
 // getBoundingClientRect, so anything missing just clears the line.
+let lastGuideKey = null;
 function drawHintGuide() {
   let svg;
   try { svg = $('hintGuide'); } catch (e) { return; }
   if (!svg) return;
   try {
-    if (!hint) { svg.innerHTML = ''; return; }
+    if (!hint) { svg.innerHTML = ''; lastGuideKey = null; return; }
     const card = $('boardCard');
-    if (!card || typeof card.getBoundingClientRect !== 'function') { svg.innerHTML = ''; return; }
+    if (!card || typeof card.getBoundingClientRect !== 'function') { svg.innerHTML = ''; lastGuideKey = null; return; }
     const cardRect = card.getBoundingClientRect();
-    if (!cardRect || cardRect.width < 10) { svg.innerHTML = ''; return; }
+    if (!cardRect || cardRect.width < 10) { svg.innerHTML = ''; lastGuideKey = null; return; }
+    // Same hint, same flip, same card size: the line on screen is already
+    // right. Skip the cell layout reads and the SVG rewrite (render()
+    // runs on every tap, including plain piece selection).
+    const guideKey = [hint.fr, hint.fc, hint.tr, hint.tc, hint.isDrop ? 1 : 0,
+      hint.piece, pos.side, flipped ? 1 : 0, pos.rows,
+      Math.round(cardRect.width), Math.round(cardRect.height)].join('|');
+    if (guideKey === lastGuideKey) return;
     // Board children are in DISPLAY order: when the board is flipped the
     // logical square (r, c) sits at display index (rows-1-r, cols-1-c).
     // Without this mapping the guide line points at the unflipped squares.
@@ -870,25 +927,26 @@ function drawHintGuide() {
     } else {
       oc = cellAt(hint.fr, hint.fc);
     }
-    if (!tc || !oc || typeof tc.getBoundingClientRect !== 'function' || typeof oc.getBoundingClientRect !== 'function') { svg.innerHTML = ''; return; }
+    if (!tc || !oc || typeof tc.getBoundingClientRect !== 'function' || typeof oc.getBoundingClientRect !== 'function') { svg.innerHTML = ''; lastGuideKey = null; return; }
     const centre = el => {
       const r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2 - cardRect.left, y: r.top + r.height / 2 - cardRect.top, w: r.width, h: r.height };
     };
     const o = centre(oc), t = centre(tc);
     const dx = t.x - o.x, dy = t.y - o.y, len = Math.hypot(dx, dy);
-    if (!len || len < 4) { svg.innerHTML = ''; return; }
+    if (!len || len < 4) { svg.innerHTML = ''; lastGuideKey = null; return; }
     const ux = dx / len, uy = dy / len;
     const r0 = Math.min(o.w, o.h) * 0.38, r1 = Math.min(t.w, t.h) * 0.38;
     const x1 = (o.x + ux * r0).toFixed(1), y1 = (o.y + uy * r0).toFixed(1);
     const x2 = (t.x - ux * r1).toFixed(1), y2 = (t.y - uy * r1).toFixed(1);
+    lastGuideKey = guideKey;
     svg.setAttribute('viewBox', '0 0 ' + cardRect.width.toFixed(0) + ' ' + cardRect.height.toFixed(0));
     svg.innerHTML =
       '<defs><marker id="hintArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>' +
       '<circle class="guide-ring" cx="' + x1 + '" cy="' + y1 + '" r="8"/>' +
       '<line class="guide-glow" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' +
       '<line class="guide-flow" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" marker-end="url(#hintArrow)"/>';
-  } catch (e) { try { svg.innerHTML = ''; } catch (e2) {} }
+  } catch (e) { lastGuideKey = null; try { svg.innerHTML = ''; } catch (e2) {} }
 }
 
 // --- Play mode: tap & drag input ---
@@ -1134,7 +1192,7 @@ $('modeEditBtn').addEventListener('click', () => setMode('edit'));
 $('startBtn').addEventListener('click', startGame);
 $('rematchBtn').addEventListener('click', startGame);
 $('hintBtn').addEventListener('click', hintMove);
-window.addEventListener('resize', () => { if (hint) drawHintGuide(); });
+window.addEventListener('resize', () => { lastGuideKey = null; if (hint) drawHintGuide(); });
 $('skipBtn').addEventListener('click', skipMove);
 $('oppSelect').addEventListener('change', () => { opponent = $('oppSelect').value; });
 $('themeBtn').addEventListener('click', () => {

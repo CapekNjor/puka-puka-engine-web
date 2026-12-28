@@ -48,18 +48,27 @@ function newPosition(rows, cols) {
   };
 }
 function clonePosition(p) {
+  const b = new Array(p.rows);
+  for (let r = 0; r < p.rows; r++) b[r] = p.b[r].slice();
   return {
-    rows: p.rows, cols: p.cols,
-    b: p.b.map(r => r.slice()),
+    rows: p.rows, cols: p.cols, b,
     hand: [p.hand[0].slice(), p.hand[1].slice()],
     side: p.side, terminal: p.terminal
   };
 }
 // Deterministic position key (board + hands + side to move), used for the
-// transposition table and for repetition tracking.
+// transposition table and for repetition tracking. Compact char-code form
+// (rows, side, one char per cell, hand counts) — built at every search
+// node, so it stays short and allocation-light. Cols is always 4.
 function posKey(p) {
-  return p.rows + 'x' + p.cols + '|' + p.b.map(r => r.join(',')).join(';') +
-    '|' + p.hand[0].join(',') + '|' + p.hand[1].join(',') + '|' + p.side;
+  let s = p.rows + '' + p.side;
+  for (let r = 0; r < p.rows; r++) {
+    const row = p.b[r];
+    for (let c = 0; c < 4; c++) s += String.fromCharCode(102 + row[c]); // code -5..5 -> a..k
+  }
+  for (let t = WHALE; t <= TURTLE; t++) s += String.fromCharCode(97 + p.hand[0][t]);
+  for (let t = WHALE; t <= TURTLE; t++) s += String.fromCharCode(97 + p.hand[1][t]);
+  return s;
 }
 
 function stageToPosition(st) {
@@ -98,16 +107,24 @@ function positionToFen(p) {
   return s + handStr(YOU) + ' ' + handStr(RIVAL);
 }
 
+// Move directions per piece type and side, precomputed once (genMoves and
+// canCaptureSquare run at every search node). Order matches the original
+// getDirs exactly, so move ordering and search results are unchanged.
+const DIRS = (() => {
+  const sym = dirs => [dirs, dirs]; // symmetric pieces: same for both sides
+  const fwd = make => [make(1), make(-1)]; // forward = +col for You, -col for Rival
+  return {
+    [LEADER]: sym([[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]]),
+    [WHALE]: sym([[-1, -1], [-1, 1], [1, -1], [1, 1]]),
+    [DOLPHIN]: sym([[-1, 0], [1, 0], [0, -1], [0, 1]]),
+    [TURTLE]: fwd(f => [[0, f]]),
+    [GOLD]: fwd(f => [[0, f], [-1, f], [1, f], [-1, 0], [1, 0], [0, -f]])
+  };
+})();
+const NO_DIRS = [];
 function getDirs(type, side) {
-  const f = side === YOU ? 1 : -1;
-  switch (type) {
-    case LEADER: return [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
-    case WHALE: return [[-1, -1], [-1, 1], [1, -1], [1, 1]];
-    case DOLPHIN: return [[-1, 0], [1, 0], [0, -1], [0, 1]];
-    case TURTLE: return [[0, f]];
-    case GOLD: return [[0, f], [-1, f], [1, f], [-1, 0], [1, 0], [0, -f]];
-    default: return [];
-  }
+  const d = DIRS[type];
+  return d ? d[side] : NO_DIRS;
 }
 function inBoard(p, r, c) { return r >= 0 && r < p.rows && c >= 0 && c < p.cols; }
 
@@ -183,7 +200,10 @@ function applyMove(p, m) {
 
 function evaluate(p) {
   // Score from the side-to-move's perspective. Same values as the C++ engine.
+  // One board pass: material/progress plus Leader positions for the danger
+  // check (this runs at every quiescence node).
   const score = [0, 0];
+  const leaders = [[], []]; // [side] -> [r, c, r, c, ...]
   for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
     const code = p.b[r][c];
     if (!code) continue;
@@ -192,15 +212,16 @@ function evaluate(p) {
     const progress = (s === YOU) ? c : (p.cols - 1 - c); // 0..3 toward enemy
     v += progress * 8;
     if (t === TURTLE) v += progress * 14; // wants to promote
-    if (t === LEADER) v += progress * 25; // Try threat
+    if (t === LEADER) { v += progress * 25; leaders[s].push(r, c); } // Try threat
     if (t === TURTLE && progress === p.cols - 2) v += 40; // one step from Gold
     score[s] += v;
   }
   for (let s = 0; s < 2; s++) for (let t = WHALE; t <= TURTLE; t++) score[s] += p.hand[s][t] * (VAL[t] + 15);
   // Leader in danger: opponent can capture it next move.
   for (let s = 0; s < 2; s++) {
-    for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
-      if (p.b[r][c] === codeOf(s, LEADER) && canCaptureSquare(p, 1 - s, r, c)) score[s] -= 800;
+    const L = leaders[s];
+    for (let i = 0; i < L.length; i += 2) {
+      if (canCaptureSquare(p, 1 - s, L[i], L[i + 1])) score[s] -= 800;
     }
   }
   return score[p.side] - score[1 - p.side];
@@ -254,13 +275,14 @@ function orderMoves(moves, ttMove) {
 function qsearch(p, alpha, beta, ply, stack) {
   if (p.terminal === 3) return 0;
   if (p.terminal) return -MATE + ply;
-  for (let i = 0; i < ply; i++) if (stack[i] === posKey(p)) return 0; // repetition in path = draw
+  const key = posKey(p); // built once, not once per ancestor
+  for (let i = 0; i < ply; i++) if (stack[i] === key) return 0; // repetition in path = draw
   NODES++; checkTime(); if (STOP_SEARCH) return 0;
   const stand = evaluate(p);
   if (stand >= beta) return beta;
   if (stand > alpha) alpha = stand;
   if (ply >= MAXPLY - 1) return alpha;
-  stack[ply] = posKey(p);
+  stack[ply] = key;
   const moves = orderMoves(genMoves(p, true), null); // captures + Try + promotions only
   for (const m of moves) {
     const q = applyMove(p, m);
@@ -317,8 +339,9 @@ function searchRoot(pos, maxDepth, timeMs) {
   const t0 = Date.now();
   const res = { best: null, bestStr: '0000', score: 0, pv: [], pvStr: '', nodes: 0, depth: 0, mate: false, mateIn: 0, timeMs: 0 };
   const stack = new Array(MAXPLY).fill(null);
+  const rootKey = posKey(pos);
   for (let depth = 1; depth <= maxDepth && !STOP_SEARCH; depth++) {
-    const moves = orderMoves(genMoves(pos, false), (TT.get(posKey(pos)) || {}).best || null);
+    const moves = orderMoves(genMoves(pos, false), (TT.get(rootKey) || {}).best || null);
     if (moves.length === 0) break;
     let alpha = -INF; const beta = INF;
     let bestScore = -INF, bestMove = moves[0], pv = [];

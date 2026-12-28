@@ -172,13 +172,11 @@ Tested with Node before publishing (test scripts are in
   stages 1, 2, 5, 12, 18, 33, 50, depths 1–3 — e.g. stage 1: 4/20/106,
   stage 50: 27/383/6790.
 - **Solve 52/52 stages legal** (depth 8, 1 sec cap): every bestmove is
-  legal according to the Python validator, **15 stages found a forced
-  mate**, no crashes. (The C++ engine at depth 9 found 19 mates — the JS
-  version is slightly shallower because JavaScript is slower than C++ in
-  the same time cap.)
+  legal according to the Python validator, **18 stages found a forced
+  mate**, no crashes. (The C++ engine at depth 9 found 19 mates.)
 - **Freeplay 51/52 perft matches** with an independent Python move-gen
   (depths 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 95/95 passing**: stage load, solve, play a move, undo,
+- **UI smoke test 98/98 passing**: stage load, solve, play a move, undo,
   Leader-doubling prevention, board size change, Solve blocked on an
   invalid board, plus the blue turn banner in Play mode, night mode
   toggle, 52 stage options (Freeplay 3×4 & 4×4 first, then Stage 1–50),
@@ -196,7 +194,9 @@ Tested with Node before publishing (test scripts are in
   in equal halves, Erase all clearing the board and Undo restoring it),
   the Flip button's soft blue-normal / red-flipped tint, and the
   no-emoji simple UI (pieces as the sent logo designs, not letters),
-  plus the move-set indicator dots on board pieces.
+  plus the move-set indicator dots on board pieces, the pawn logos
+  defined once as SVG symbols (artwork not duplicated), and a repeat
+  hint on the same position reusing the cached search.
 - **Detector tests passing** (`test_detector.js`): 50/50 challenge
   stages detected exactly; 1 changed cell → correct closest candidate
   with diff 1; hands don't affect the result; Freeplay 51–52 and an empty
@@ -207,6 +207,19 @@ Tested with Node before publishing (test scripts are in
   cleanly.
 - `index.html` and `engine.js` load no external URLs at all
   (no CDN, fonts, or fetch) — the page runs 100% offline.
+- **Performance pass (Dec 29, 2026)**: the search hot path was optimized
+  (compact position keys, precomputed move directions, one-pass
+  evaluation, quiescence key built once) with identical results — same
+  best move, score and node count on the benchmark stages, at roughly
+  3–4× the nodes per second (stage 50 depth 8: 5.5 s → 1.7 s for the
+  same 448,974 nodes). Within the same time caps the hint, engine
+  replies and win estimate now search deeper; Solve found 18 forced
+  mates instead of 15. Pawn logos are defined once as SVG symbols and
+  referenced with `<use>` (same artwork, index.html 78.7 KB → 70.8 KB),
+  hint/win-estimate/engine searches are cached by position, and the
+  hint guide line is not redrawn when nothing changed. UI polish in
+  the same pass: 4 px spacing grid, sentence-case banner, 44 px touch
+  targets, focus rings, press feedback, reduced-motion support.
 
 ## Assumptions
 
