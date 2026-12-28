@@ -176,7 +176,7 @@ Tested with Node before publishing (test scripts are in
   mate**, no crashes. (The C++ engine at depth 9 found 19 mates.)
 - **Freeplay 51/52 perft matches** with an independent Python move-gen
   (depths 1–3): 3×4 = 4/17/123, 4×4 = 6/36/300.
-- **UI smoke test 100/100 passing**: stage load, solve, play a move, undo,
+- **UI smoke test 101/101 passing**: stage load, solve, play a move, undo,
   Leader-doubling prevention, board size change, Solve blocked on an
   invalid board, plus the blue turn banner in Play mode, night mode
   toggle, 52 stage options (Freeplay 3×4 & 4×4 first, then Stage 1–50),
@@ -197,8 +197,8 @@ Tested with Node before publishing (test scripts are in
   plus the move-set indicator dots on board pieces, the pawn logos
   defined once as SVG symbols (artwork not duplicated), and a repeat
   hint on the same position reusing the cached search, the default
-  selected stage being Stage 1 on load (Freeplay stays first in the
-  menu), and the hand editor as a tidy 3-column grid per side
+  stage on load being Freeplay 3×4 (picker and board in sync), and
+  the hand editor as a tidy 3-column grid per side
   (count on top, − / + below, 44 px targets).
 - **Detector tests passing** (`test_detector.js`): 50/50 challenge
   stages detected exactly; 1 changed cell → correct closest candidate
